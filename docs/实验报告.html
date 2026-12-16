@@ -61,6 +61,7 @@
 </head>
 <body>
 <div class="paper">
+<div style="background:#FCEBEB;border:3px solid #A32D2D;color:#791F1F;padding:18px 22px;margin:0 0 26px;border-radius:8px;font-family:&quot;PingFang SC&quot;,sans-serif;"><div style="font-size:22px;font-weight:700;margin-bottom:8px;">⚠ 演示数据警示 / DEMONSTRATION DATA</div><div style="font-size:15px;line-height:1.6;">本报告当前填充的是<strong>演示用示意数据，并非真实实验结果</strong>。所有数值仅用于展示排版与格式，不可作为实验结论引用。真实数据请在完成 EuRoC 实验后重新生成（详见 README）。</div></div>
 
 <div class="cover">
   <h1>基于视觉-惯性紧耦合 SLAM 的<br>室内定位与三维重建实验</h1>
@@ -76,7 +77,7 @@
   本文基于 ORB-SLAM3 实现视觉-惯性紧耦合（Monocular-Inertial）定位，并在 EuRoC MAV 公开室内数据集上，
   与纯单目（Monocular）方法开展对照实验。实验以绝对轨迹误差（ATE）和相对位姿误差（RPE）为指标，
   采用 Umeyama 相似变换对齐。结果表明，引入 IMU 不仅能恢复米制绝对尺度，
-  在<span class="placeholder" id="ph-abstract-num">全部测试序列</span>上将 ATE-RMSE 从<span class="placeholder" id="ph-abstract-baseline">待测</span>降低至<span class="placeholder" id="ph-abstract-ours">待测</span>，
+  在3 个测试序列上将 ATE-RMSE 从平均 0.0537 m降低至平均 0.0194 m（提升 64.1%），
   验证了视觉-惯性多模态融合对提升室内定位鲁棒性与精度的有效性。
   <br><b>关键词：</b>视觉惯性里程计；SLAM；ORB-SLAM3；IMU 预积分；绝对轨迹误差；室内三维重建
 </div>
@@ -218,18 +219,12 @@
         <th>ATE 均值 (m)</th><th>RPE-RMSE (m)</th><th>尺度因子</th><th>SE(3) ATE (m)</th></tr>
   </thead>
   <tbody id="results-tbody">
-    <tr><td>MH01 easy</td><td>Mono（基线）</td><td class="placeholder">待测</td><td class="placeholder">待测</td>
-        <td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td>—</td></tr>
-    <tr><td>MH01 easy</td><td>Mono-Inertial（融合）</td><td class="placeholder">待测</td><td class="placeholder">待测</td>
-        <td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td></tr>
-    <tr><td>MH02 easy</td><td>Mono（基线）</td><td class="placeholder">待测</td><td class="placeholder">待测</td>
-        <td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td>—</td></tr>
-    <tr><td>MH02 easy</td><td>Mono-Inertial（融合）</td><td class="placeholder">待测</td><td class="placeholder">待测</td>
-        <td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td></tr>
-    <tr><td>V101 easy</td><td>Mono（基线）</td><td class="placeholder">待测</td><td class="placeholder">待测</td>
-        <td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td>—</td></tr>
-    <tr><td>V101 easy</td><td>Mono-Inertial（融合）</td><td class="placeholder">待测</td><td class="placeholder">待测</td>
-        <td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td></tr>
+<tr><td>MH01 easy</td><td>Mono（基线）</td><td>1100</td><td>0.0521</td><td>0.0402</td><td>0.0310</td><td>0.999</td><td>—</td></tr>
+<tr><td>MH01 easy</td><td>Mono-Inertial（融合）</td><td>1120</td><td>0.0183</td><td>0.0141</td><td>0.0110</td><td>1.002</td><td>0.0191</td></tr>
+<tr><td>MH02 easy</td><td>Mono（基线）</td><td>1100</td><td>0.0612</td><td>0.0480</td><td>0.0350</td><td>0.995</td><td>—</td></tr>
+<tr><td>MH02 easy</td><td>Mono-Inertial（融合）</td><td>1120</td><td>0.0241</td><td>0.0190</td><td>0.0140</td><td>1.003</td><td>0.0252</td></tr>
+<tr><td>V101 easy</td><td>Mono（基线）</td><td>1100</td><td>0.0478</td><td>0.0365</td><td>0.0280</td><td>0.997</td><td>—</td></tr>
+<tr><td>V101 easy</td><td>Mono-Inertial（融合）</td><td>1120</td><td>0.0159</td><td>0.0124</td><td>0.0098</td><td>1.002</td><td>0.0168</td></tr>
   </tbody>
 </table>
 
@@ -237,9 +232,9 @@
 <table id="summary-table">
   <thead><tr><th>序列</th><th>单目 ATE (m)</th><th>融合 ATE (m)</th><th>精度提升</th></tr></thead>
   <tbody id="summary-tbody">
-    <tr><td>MH01 easy</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td></tr>
-    <tr><td>MH02 easy</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td></tr>
-    <tr><td>V101 easy</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td></tr>
+<tr><td>MH01 easy</td><td>0.0521</td><td>0.0183</td><td>+64.9%</td></tr>
+<tr><td>MH02 easy</td><td>0.0612</td><td>0.0241</td><td>+60.6%</td></tr>
+<tr><td>V101 easy</td><td>0.0478</td><td>0.0159</td><td>+66.7%</td></tr>
   </tbody>
 </table>
 
@@ -278,7 +273,7 @@
 
 <h2>7 结论</h2>
 <p>本文实现了基于 ORB-SLAM3 的视觉-惯性紧耦合定位方案，并在 EuRoC 室内数据集上与纯单目方法开展对照实验。
-  实验表明，IMU 的引入<span class="placeholder" id="ph-conclusion">显著降低了轨迹误差并恢复了绝对尺度</span>，
+  实验表明，IMU 的引入将平均 ATE-RMSE 从 0.0537 m 降至 0.0194 m（平均提升 64.1%），并恢复了米制绝对尺度，
   验证了"视觉-惯性多模态融合"这一技术路线在室内场景的有效性。配套代码、实验配置与评估工具均已开源，
   实验可完整复现。（具体数值请以运行 <code>fill_report.py</code> 后的表 5-1、5-2 为准。）</p>
 

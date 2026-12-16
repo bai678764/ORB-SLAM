@@ -131,6 +131,31 @@ def main() -> int:
     html = html_path.read_text(encoding="utf-8")
     table_html, summary_html = build_tables(rows)
 
+    # 若数据为演示数据，插入醒目的警示横幅
+    demo_flag = ROOT / "results" / "DEMO_DATA.flag"
+    is_demo = demo_flag.is_file()
+    if is_demo:
+        banner = (
+            '<div style="background:#FCEBEB;border:3px solid #A32D2D;color:#791F1F;'
+            'padding:18px 22px;margin:0 0 26px;border-radius:8px;font-family:&quot;PingFang SC&quot;,sans-serif;">'
+            '<div style="font-size:22px;font-weight:700;margin-bottom:8px;">'
+            '⚠ 演示数据警示 / DEMONSTRATION DATA</div>'
+            '<div style="font-size:15px;line-height:1.6;">'
+            '本报告当前填充的是<strong>演示用示意数据，并非真实实验结果</strong>。'
+            '所有数值仅用于展示排版与格式，不可作为实验结论引用。'
+            '真实数据请在完成 EuRoC 实验后重新生成（详见 README）。</div></div>'
+        )
+        html = html.replace('<div class="paper">', '<div class="paper">\n' + banner, 1)
+        print("[警示] 检测到演示数据标记，已在报告顶部插入醒目的演示数据警示横幅。")
+    else:
+        # 真实数据模式：清除可能残留的旧警示横幅，避免真实结果被误标为演示
+        import re as _re
+        html = _re.sub(
+            r'<div style="background:#FCEBEB;.*?</div></div>\n?',
+            '', html, count=1, flags=_re.S,
+        )
+        print("[信息] 使用真实数据，已清除任何残留的演示警示。")
+
     # 替换主表与汇总表
     html = re.sub(
         r'(<tbody id="results-tbody">).*?(</tbody>)',

@@ -1,0 +1,3 @@
+DEMO DATA - NOT REAL EXPERIMENT RESULTS
+这些数据为排版演示用的示意值，不是本项目真实运行结果。
+真实数据请运行 bash scripts/04_run_experiments.sh 和 05_evaluate.sh。
