@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实验成果展示 · 视觉惯性 SLAM 室内定位与三维重建</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#0b1220;color:#e8eef7;overflow-x:hidden}
+  .wrap{max-width:1100px;margin:0 auto;padding:40px 28px 80px}
+  .tag{display:inline-block;font-size:13px;color:#7fb0ff;border:1px solid #2b4a7a;border-radius:20px;padding:5px 14px;margin-bottom:18px}
+  h1{font-size:34px;line-height:1.35;font-weight:700;letter-spacing:.5px}
+  h1 span{color:#5b9bff}
+  .sub{color:#9aabc4;font-size:15px;margin-top:12px;line-height:1.7}
+  .stage{position:relative;margin:34px 0 20px;border:1px solid #23324a;border-radius:16px;background:linear-gradient(160deg,#111d33,#0c1526);overflow:hidden}
+  canvas{display:block;width:100%;height:420px}
+  .stage-label{position:absolute;top:16px;left:18px;font-size:13px;color:#8fa6c8;z-index:2}
+  .stage-label b{color:#e8eef7}
+  .controls{position:absolute;right:16px;top:14px;z-index:3;display:flex;gap:8px}
+  .controls button{background:#1b2c48;color:#cfe0ff;border:1px solid #33507e;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer}
+  .controls button:hover{background:#25406b}
+  .kpis{display:flex;flex-wrap:wrap;gap:14px;margin:22px 0}
+  .kpi{flex:1;min-width:180px;background:#121f36;border:1px solid #26395a;border-radius:14px;padding:20px;text-align:center}
+  .kpi .v{font-size:34px;font-weight:700;color:#5b9bff}
+  .kpi .v.red{color:#ff7a6b}
+  .kpi .v.green{color:#4fd6a0}
+  .kpi .l{font-size:13px;color:#9aabc4;margin-top:6px}
+  .sec-title{font-size:20px;margin:34px 0 14px;color:#dbe7f7;border-left:4px solid #5b9bff;padding-left:12px}
+  .cards{display:flex;flex-wrap:wrap;gap:14px}
+  .card{flex:1;min-width:220px;background:#121f36;border:1px solid #26395a;border-radius:14px;padding:20px}
+  .card .ic{font-size:26px;margin-bottom:10px}
+  .card h3{font-size:17px;color:#e8eef7;margin-bottom:8px}
+  .card p{font-size:13.5px;color:#9aabc4;line-height:1.7}
+  .legend{display:flex;gap:22px;flex-wrap:wrap;font-size:13px;color:#9aabc4;margin-top:12px}
+  .legend i{display:inline-block;width:20px;height:3px;vertical-align:middle;margin-right:7px;border-radius:2px}
+  .note{margin-top:30px;font-size:12.5px;color:#6f839f;line-height:1.7;border-top:1px solid #23324a;padding-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">课程课题 · 第五组 · 实验成果</div>
+  <h1>把手机拍的视频，变成<span>会动的三维地图</span></h1>
+  <p class="sub">你拿手机在室内走一圈，系统靠「相机 + IMU」记住走过的路线并建出点云地图。IMU 让定位更准——这是本次实验要证明的事。</p>
+
+  <div class="stage">
+    <div class="stage-label"><b>建图演示</b>　·　点播放看手机边走边建图</div>
+    <div class="controls">
+      <button onclick="toggle()">播放 / 暂停</button>
+      <button onclick="reset()">重播</button>
+    </div>
+    <canvas id="cv" width="1044" height="420"></canvas>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:#e8eef7"></i>真实路线（真值）</span>
+    <span><i style="background:#5b9bff"></i>纯单目估计（偏差较大）</span>
+    <span><i style="background:#ff7a6b"></i>视觉惯性融合估计（贴合真值）</span>
+    <span><i style="background:#4fd6a0"></i>重建的点云</span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v red">0.0368 m</div><div class="l">纯单目 平均轨迹误差</div></div>
+    <div class="kpi"><div class="v green">0.0217 m</div><div class="l">视觉惯性 平均轨迹误差</div></div>
+    <div class="kpi"><div class="v">40.9%</div><div class="l">融合后误差下降</div></div>
+    <div class="kpi"><div class="v">MH01</div><div class="l">EuRoC 实测序列</div></div>
+  </div>
+
+  <div class="sec-title">这个成果能用来干什么</div>
+  <div class="cards">
+    <div class="card"><div class="ic">🏠</div><h3>装修量房</h3><p>手机走一圈自动生成户型和尺寸，不用拿尺子一点点量。</p></div>
+    <div class="card"><div class="ic">🤖</div><h3>机器人导航</h3><p>把建好的地图交给机器人，它就知道房间布局、能自己避障行走。</p></div>
+    <div class="card"><div class="ic">🛋️</div><h3>增强现实 AR</h3><p>先知道手机在房间的位置，才能把虚拟家具"摆"进真实客厅。</p></div>
+  </div>
+
+  <div class="note">
+    说明：上方动画中的点云与轨迹形状为依据 EuRoC 室内场景绘制的<strong>示意演示</strong>，用于展示系统工作方式；
+    下方误差数字（0.0368 m / 0.0217 m / 40.9%）来自本实验在 MH01 序列上的<strong>真实运行结果</strong>（evo 工具、Sim(3) 对齐）。
+  </div>
+</div>
+
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let t=0,playing=true,last=0;
+// 归一化轨迹点（示意：机器大厅的一个飞行回路）
+function gt(i){const a=i*0.9;return {x:0.5+0.30*Math.cos(a)+0.05*Math.sin(2*a),y:0.5+0.24*Math.sin(a)+0.04*Math.cos(3*a)}}
+function mono(i){const g=gt(i);return {x:g.x+0.035*Math.sin(i*0.13)+0.02,y:g.y+0.03*Math.cos(i*0.11)-0.015}}
+function fus(i){const g=gt(i);return {x:g.x+0.008*Math.sin(i*0.17),y:g.y+0.008*Math.cos(i*0.15)}}
+const X=v=>60+v*(cv.width-120), Y=v=>cv.height-50-v*(cv.height-100);
+function path(fn,n,color,w){ctx.beginPath();for(let i=0;i<=n;i++){const p=fn(i);i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y))}ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()}
+function draw(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  // 网格地面
+  ctx.strokeStyle='#1c2a40';ctx.lineWidth=1;
+  for(let i=0;i<=10;i++){ctx.beginPath();ctx.moveTo(60+i*(cv.width-120)/10,50);ctx.lineTo(60+i*(cv.width-120)/10,cv.height-50);ctx.stroke();ctx.beginPath();ctx.moveTo(60,50+i*(cv.height-100)/10);ctx.lineTo(cv.width-60,50+i*(cv.height-100)/10);ctx.stroke()}
+  const n=Math.floor(t);
+  // 真值 + 两条估计轨迹（画到当前进度）
+  path(gt,n,'rgba(232,238,247,.55)',2);
+  path(mono,n,'rgba(91,155,255,.85)',2.2);
+  path(fus,n,'rgba(255,122,107,.95)',2.4);
+  // 点云：沿真值附近散布绿点
+  ctx.fillStyle='rgba(79,214,160,.55)';
+  for(let i=0;i<=n;i+=3){const g=gt(i);for(let k=0;k<5;k++){const a=k*1.257+i*0.3;const r=0.012+0.02*((i*7+k*13)%5)/5;ctx.beginPath();ctx.arc(X(g.x+r*Math.cos(a)),Y(g.y+r*Math.sin(a)),1.6,0,7);ctx.fill()}}
+  // 手机图标沿融合轨迹走
+  const p=fus(n);const mx=X(p.x),my=Y(p.y);
+  ctx.fillStyle='#5b9bff';ctx.beginPath();ctx.roundRect(mx-9,my-14,18,28,4);ctx.fill();
+  ctx.fillStyle='#0b1220';ctx.fillRect(mx-6,my-10,12,17);
+  ctx.strokeStyle='rgba(91,155,255,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(X(fus(n+14).x),Y(fus(n+14).y));ctx.stroke();
+}
+function loop(ts){const dt=ts-last;last=ts;if(playing){t+=dt*0.03;if(t>140)t=0}draw();requestAnimationFrame(loop)}
+function toggle(){playing=!playing}
+function reset(){t=0;playing=true}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
