@@ -1,0 +1,42 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 40, left: 60, width: '1160px' }}>
+    <Text style={{ fontSize: 34, color: '#0E3F8C', fontWeight: 'bold' }}>分析：融合为何提升精度</Text>
+    <Text style={{ fontSize: 16, color: '#5B6776', marginTop: 4 }}>三个层面的解释</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 112, left: 60, width: '1160px', height: '1px', background: '#D6DCE5' }} />
+
+  <Box style={{ position: 'absolute', top: 140, left: 60, width: '370px', height: '300px', background: '#E8EFF8', border: '1px solid #D6DCE5', borderRadius: 12, padding: 22 }}>
+    <Text style={{ fontSize: 44, color: '#1E4FA8', fontWeight: 'bold' }}>01</Text>
+    <Text style={{ fontSize: 24, color: '#0E3F8C', fontWeight: 'bold', marginTop: 12 }}>尺度可观测性</Text>
+    <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.7, marginTop: 14 }}>
+      单目缺少绝对尺度，评估必须允许缩放对齐（Sim(3)），掩盖了真实误差。融合系统借重力约束恢复米制尺度，可用更严格的 SE(3) 对齐。
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 140, left: 455, width: '370px', height: '300px', background: '#F0F7F3', border: '1px solid #D6E0DB', borderRadius: 12, padding: 22 }}>
+    <Text style={{ fontSize: 44, color: '#1F6E4E', fontWeight: 'bold' }}>02</Text>
+    <Text style={{ fontSize: 24, color: '#1F6E4E', fontWeight: 'bold', marginTop: 12 }}>短时运动约束</Text>
+    <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.7, marginTop: 14 }}>
+      在特征稀少区域视觉估计易退化，IMU 以毫秒级提供连续角速度与加速度，通过预积分因子为优化补充约束，抑制短期漂移。
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 140, left: 850, width: '370px', height: '300px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 12, padding: 22 }}>
+    <Text style={{ fontSize: 44, color: '#3D7BD9', fontWeight: 'bold' }}>03</Text>
+    <Text style={{ fontSize: 24, color: '#0E3F8C', fontWeight: 'bold', marginTop: 12 }}>初始化鲁棒性</Text>
+    <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.7, marginTop: 14 }}>
+      重力方向帮助系统快速完成初始化，减少纯视觉方法在启动阶段的失败概率，提升整体跟踪连续性。
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 470, left: 60, width: '1160px', height: '170px', background: '#FCFAFB', border: '1px solid #E0D6D9', borderRadius: 10, padding: 22 }}>
+    <Text style={{ fontSize: 24, color: '#A31F34', fontWeight: 'bold' }}>局限性与边界</Text>
+    <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.7, marginTop: 10 }}>
+      仅在 3 个室内序列验证，样本量有限；EuRoC 由无人机采集，运动特性与手持手机不同。ORB-SLAM3 输出稀疏点云，若要稠密网格需另接 TSDF 或 MVS 模块。
+    </Text>
+  </Box>
+
+  <Text style={{ position: 'absolute', top: 676, left: 60, fontSize: 14, color: '#5B6776' }}>第五组 · 视觉-惯性室内三维建模</Text>
+  <Text style={{ position: 'absolute', top: 676, left: 1140, fontSize: 14, color: '#1E4FA8' }}>08</Text>
+</Slide>

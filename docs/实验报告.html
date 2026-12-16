@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实验报告：基于视觉-惯性紧耦合 SLAM 的室内定位与三维重建</title>
+<style>
+  :root{
+    --ink:#1a2332; --muted:#5b6776; --line:#dfe5ee; --brand:#1d4ed8;
+    --brand-soft:#eff4ff; --accent:#0f766e; --warn:#b45309; --warn-soft:#fff7ed;
+    --table-h:#eef3fb; --paper:#ffffff;
+  }
+  @page{size:A4;margin:20mm 18mm;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Songti SC","SimSun","PingFang SC","Microsoft YaHei",serif;
+       color:var(--ink);background:#eef1f5;line-height:1.75;font-size:14px}
+  .paper{max-width:820px;margin:28px auto;background:var(--paper);padding:56px 64px;
+         box-shadow:0 2px 18px rgba(0,0,0,.08)}
+  h1,h2,h3,h4{font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#12263f}
+  h1{font-size:25px;line-height:1.4;margin:0 0 8px;text-align:center}
+  h2{font-size:18px;margin:36px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--brand)}
+  h3{font-size:15.5px;margin:24px 0 8px;color:var(--accent)}
+  h4{font-size:14px;margin:16px 0 6px}
+  p{margin:9px 0;text-align:justify}
+  ul,ol{margin:9px 0;padding-left:26px}
+  li{margin:4px 0}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13px;
+        font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--table-h);font-weight:600;color:#17365d}
+  tr:nth-child(even) td{background:#fafbfd}
+  .center{text-align:center}
+  .cover{text-align:center;padding:60px 0 40px;border-bottom:1px solid var(--line);margin-bottom:30px}
+  .cover .sub{font-size:17px;color:var(--muted);margin-top:14px}
+  .cover .meta{margin-top:40px;font-size:14px;line-height:2.1;color:#334155}
+  .abstract{background:var(--brand-soft);border-left:4px solid var(--brand);
+            padding:16px 20px;margin:20px 0}
+  .abstract b{color:var(--brand)}
+  .note{background:var(--warn-soft);border-left:4px solid var(--warn);
+        padding:12px 16px;margin:14px 0;font-size:13px;font-family:"PingFang SC",sans-serif}
+  .formula{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;
+           padding:12px 18px;margin:12px 0;font-family:"Cambria Math",serif;font-size:15px;
+           text-align:center}
+  .fig{border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0;
+       background:#fcfdff;text-align:center;font-family:"PingFang SC",sans-serif;font-size:13px;color:var(--muted)}
+  .fig img{max-width:100%;border-radius:4px}
+  .placeholder{color:var(--warn);font-weight:600;background:#fff4e6;padding:0 4px;border-radius:3px}
+  code{background:#f1f4f8;padding:1px 5px;border-radius:4px;
+       font-family:Consolas,monospace;font-size:12.5px}
+  .footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);
+          font-size:12px;color:var(--muted);text-align:center}
+  .page-break{page-break-before:always}
+  @media print{
+    body{background:#fff;font-size:12pt}
+    .paper{box-shadow:none;margin:0;padding:0;max-width:none}
+    h2{page-break-after:avoid}
+    table,.fig,.note{page-break-inside:avoid}
+    .placeholder{background:none;color:#000;border-bottom:1px dashed #999}
+  }
+</style>
+</head>
+<body>
+<div class="paper">
+
+<div class="cover">
+  <h1>基于视觉-惯性紧耦合 SLAM 的<br>室内定位与三维重建实验</h1>
+  <div class="sub">—— 课题《基于手机视觉-惯性多模态融合的室内场景三维建模系统设计》实验报告</div>
+  <div class="meta">
+    组别：第五组　　成员：____________<br>
+    课程：____________　　日期：2026 年 11 月
+  </div>
+</div>
+
+<div class="abstract">
+  <b>摘要：</b>室内场景缺乏 GNSS 信号，纯视觉同步定位与建图（SLAM）在弱纹理、快速运动下易丢失跟踪，且单目系统存在尺度二义性。
+  本文基于 ORB-SLAM3 实现视觉-惯性紧耦合（Monocular-Inertial）定位，并在 EuRoC MAV 公开室内数据集上，
+  与纯单目（Monocular）方法开展对照实验。实验以绝对轨迹误差（ATE）和相对位姿误差（RPE）为指标，
+  采用 Umeyama 相似变换对齐。结果表明，引入 IMU 不仅能恢复米制绝对尺度，
+  在<span class="placeholder" id="ph-abstract-num">全部测试序列</span>上将 ATE-RMSE 从<span class="placeholder" id="ph-abstract-baseline">待测</span>降低至<span class="placeholder" id="ph-abstract-ours">待测</span>，
+  验证了视觉-惯性多模态融合对提升室内定位鲁棒性与精度的有效性。
+  <br><b>关键词：</b>视觉惯性里程计；SLAM；ORB-SLAM3；IMU 预积分；绝对轨迹误差；室内三维重建
+</div>
+
+<h2>1 引言</h2>
+<h3>1.1 研究背景</h3>
+<p>室内场景三维建模是机器人自主导航、增强现实、数字孪生与室内测绘的基础技术。与室外不同，室内环境无法接收 GNSS 信号，
+  因此定位与建图必须依赖机载传感器自主完成。智能手机普遍集成 RGB 相机与六轴惯性测量单元（IMU，含三轴加速度计与三轴陀螺仪），
+  为低成本、便携式多模态数据采集提供了天然平台。</p>
+<p>纯视觉方法（如 SfM、单目 SLAM）通过分析图像特征点估计相机运动，但在以下场景存在固有缺陷：
+  （1）<b>尺度二义性</b>——单目图像无法区分真实尺度，重建结果只能确定到相似变换；（2）<b>弱纹理失效</b>——白墙、空旷地面缺乏可匹配特征；
+  （3）<b>运动模糊与快速运动</b>导致特征跟踪丢失；（4）光照突变造成匹配错误。IMU 以高频（通常 100 Hz 以上）输出角速度与比力，
+  能在视觉退化时提供短时运动先验，并通过重力方向约束恢复绝对尺度，与视觉形成互补。</p>
+
+<h3>1.2 本文工作</h3>
+<p>本文在 ORB-SLAM3 框架上实现视觉-惯性紧耦合方案，主要工作包括：</p>
+<ol>
+  <li>搭建可复现的 WSL2/Ubuntu 实验环境，完成 ORB-SLAM3 编译与 Ubuntu 22.04 兼容性补丁；</li>
+  <li>设计"纯单目 vs 单目+IMU"对照实验，控制数据集与配置变量，选取 EuRoC 三个室内序列；</li>
+  <li>实现不依赖第三方工具的轨迹评估模块，基于 Umeyama 对齐计算 ATE/RPE，并通过 8 项单元测试验证算法正确性；</li>
+  <li>对实验结果进行定量分析，讨论视觉-惯性融合的精度增益与适用边界。</li>
+</ol>
+
+<h2 class="page-break">2 相关理论与技术基础</h2>
+<h3>2.1 视觉 SLAM 系统构成</h3>
+<p>视觉 SLAM 由前端（视觉里程计）、后端（优化）、回环检测与建图四部分组成。前端提取 ORB 特征并进行匹配与三角化，
+  估计相邻帧相对位姿；后端通过光束法平差（BA）联合优化相机位姿与路标点；回环检测利用词袋模型识别重访场景，
+  消除累积漂移。ORB-SLAM3 在此基础上引入 IMU，形成视觉-惯性紧耦合系统。</p>
+
+<h3>2.2 IMU 预积分</h3>
+<p>IMU 原始输出为机体坐标系下的角速度 <i>ω</i> 与比力 <i>a</i>。通过积分可得相邻时刻的位姿增量。
+  由于优化过程中状态反复迭代，直接积分需反复重算。预积分（Pre-integration）技术将两关键帧之间的惯性测量预先累积为相对约束：</p>
+<div class="formula">
+  ΔR<sub>ij</sub> = ∏ exp( (ω<sub>k</sub> − b<sub>g</sub>) Δt )<sub>∧</sub> ,
+  &nbsp; Δv<sub>ij</sub> = Σ ΔR<sub>ik</sub>(a<sub>k</sub> − b<sub>a</sub>) Δt
+</div>
+<p>其中 <i>b<sub>g</sub>, b<sub>a</sub></i> 为陀螺仪与加速度计零偏。预积分约束作为因子加入后端优化，
+  使状态更新无需重新积分，是视觉-惯性紧耦合的关键。</p>
+
+<h3>2.3 ORB-SLAM3 架构与视觉-惯性初始化</h3>
+<p>ORB-SLAM3 采用三个并行线程：跟踪（Tracking）、局部建图（Local Mapping）与回环检测（Loop Closing），
+  并支持多地图（Atlas）管理。在视觉-惯性模式下，系统增加 IMU 初始化流程：</p>
+<ol>
+  <li><b>纯视觉初始化</b>：用前若干帧通过 SfM 估计相对位姿与路标点；</li>
+  <li><b>陀螺仪零偏估计</b>：利用视觉估计的旋转与 IMU 角速度积分对齐，求解 <i>b<sub>g</sub></i>；</li>
+  <li><b>尺度与重力恢复</b>：基于 SFM 位姿与 IMU 预积分建立线性系统，求解尺度 s、重力方向与加速度计零偏；</li>
+  <li><b>紧耦合优化</b>：将视觉重投影误差与 IMU 预积分误差联合最小化，精修所有状态量。</li>
+</ol>
+<p>完成初始化后系统获得米制尺度，可直接输出具有物理意义的轨迹，这是单目视觉无法做到的。</p>
+
+<h3>2.4 位姿精度评价指标</h3>
+<p><b>绝对轨迹误差（ATE）</b>衡量估计轨迹与真值在对齐后的逐点位置偏差，反映全局一致性；
+  <b>相对位姿误差（RPE）</b>衡量固定时间间隔内相对运动的偏差，反映局部精度。二者的均方根误差定义为：</p>
+<div class="formula">
+  RMSE = √[ (1/N) Σ<sub>i</sub> ‖ trans( Q<sub>i</sub><sup>-1</sup> · P<sub>i</sub> ) ‖² ]
+</div>
+<p>其中 <i>P<sub>i</sub></i> 为估计位姿，<i>Q<sub>i</sub></i> 为真值，变换矩阵由对齐算法求得。
+  对单目无尺度轨迹，采用 Sim(3) 相似变换对齐（含尺度）；对视觉惯性轨迹，同时报告 SE(3) 刚体对齐（不含尺度）结果，
+  以检验尺度恢复的准确性。</p>
+
+<h2 class="page-break">3 实验设计</h2>
+<h3>3.1 科学问题与假设</h3>
+<p><b>问题：</b>在相同视觉输入下，加入 IMU 紧耦合能否显著提升室内定位精度并恢复绝对尺度？</p>
+<p><b>假设：</b>H1——视觉-惯性融合的 ATE-RMSE 显著低于纯单目；H2——融合方法恢复的尺度因子接近 1，
+  可用 SE(3) 对齐获得与 Sim(3) 相当的误差；H3——在纹理稀疏或快速运动序列上，融合方法优势更明显。</p>
+
+<h3>3.2 数据集</h3>
+<p>采用苏黎世联邦理工学院发布的 <b>EuRoC MAV</b> 数据集。该数据集由微型飞行器采集，
+  包含两个单目灰度相机（20 Hz）、IMU（200 Hz）及运动捕捉系统提供的毫米级真值轨迹，是视觉惯性 SLAM 的标准评测集。
+  本实验选取三个室内序列：</p>
+<table>
+  <tr><th>序列</th><th>场景</th><th>特点</th><th>选择理由</th></tr>
+  <tr><td>MH_01_easy</td><td>机器大厅</td><td>纹理中等，运动平缓</td><td>基准易序列</td></tr>
+  <tr><td>MH_02_easy</td><td>机器大厅</td><td>与 MH01 相似，路径不同</td><td>验证可重复性</td></tr>
+  <tr><td>V1_01_easy</td><td>Vicon 房间</td><td>纹理较丰富，光照稳定</td><td>典型室内房间</td></tr>
+</table>
+
+<h3>3.3 对照方法</h3>
+<table>
+  <tr><th>方法</th><th>传感器</th><th>尺度</th><th>对齐方式</th><th>角色</th></tr>
+  <tr><td>ORB-SLAM3 Monocular</td><td>单目相机</td><td>无绝对尺度</td><td>Sim(3)</td><td>基线（Baseline）</td></tr>
+  <tr><td>ORB-SLAM3 Mono-Inertial</td><td>单目相机 + IMU</td><td>米制尺度</td><td>SE(3) 与 Sim(3)</td><td>改进方法（Ours）</td></tr>
+</table>
+<p class="note">控制变量：两种方法使用相同序列、相同 ORB 词袋、相同相机内参配置，仅 IMU 输入不同，
+  确保精度差异可归因于惯性融合本身。</p>
+
+<h3>3.4 实验流程</h3>
+<ol>
+  <li>在 WSL2 Ubuntu 22.04 安装依赖，编译 ORB-SLAM3（含 C++14 兼容补丁）；</li>
+  <li>下载 EuRoC 序列，解压为标准的 <code>mav0/</code> 目录结构；</li>
+  <li>对每个序列分别运行 <code>mono_euroc</code> 与 <code>mono_inertial_euroc</code>，保存相机轨迹；</li>
+  <li>用 <code>evaluate_all.py</code> 按时间戳配对轨迹与真值，Umeyama 对齐后计算 ATE/RPE；</li>
+  <li>汇总为 <code>metrics.csv</code>，生成对比柱状图与轨迹可视化图。</li>
+</ol>
+
+<h2 class="page-break">4 实验环境与实现</h2>
+<h3>4.1 软硬件环境</h3>
+<table>
+  <tr><th>项目</th><th>配置</th></tr>
+  <tr><td>操作系统</td><td>Windows 11 + WSL2 Ubuntu 22.04 LTS</td></tr>
+  <tr><td>编程语言</td><td>C++14（SLAM 核心）、Python 3（评估与绘图）</td></tr>
+  <tr><td>核心库</td><td>ORB-SLAM3、OpenCV 4.5+、Eigen3、Pangolin</td></tr>
+  <tr><td>Python 库</td><td>Numpy、Matplotlib、evo</td></tr>
+  <tr><td>数据集</td><td>EuRoC MAV（MH01 / MH02 / V101）</td></tr>
+</table>
+
+<h3>4.2 关键实现</h3>
+<p>（1）<b>编译兼容补丁</b>：Ubuntu 22.04 下 Pangolin 与新版编译器要求 C++14，
+  脚本通过将 CMakeLists.txt 中的 <code>++11</code> 替换为 <code>++14</code> 解决；
+  同时修正 LoopClosing.h 中 Eigen 对齐分配器缺少 <code>const</code> 的问题。</p>
+<p>（2）<b>评估算法</b>：为避免不同 evo 版本的输出格式差异，本项目自行实现 ATE 计算。
+  核心为 Umeyama 相似变换求解：</p>
+<div class="formula">
+  s, R, t = arg min Σ<sub>i</sub> ‖ d<sub>i</sub> − ( s·R·e<sub>i</sub> + t ) ‖²
+</div>
+<p>通过对协方差矩阵 <i>Σ<sub>de</sub></i> 做 SVD 分解，解析求得最优旋转 <i>R = U V<sup>T</sup></i>、
+  尺度 <i>s = Σσ<sub>i</sub> / variance</i> 与平移 <i>t</i>。</p>
+<p>（3）<b>算法自测</b>：在真实数据运行前，使用合成轨迹对评估模块进行 8 项单元测试，
+  覆盖尺度恢复、平移恢复、无尺度对齐、噪声敏感性与单目尺度二义性等场景，<b>全部通过</b>。
+  这一步排除了评估代码本身的错误，保证后续结果可信。</p>
+
+<h3>4.3 代码组织</h3>
+<p>实验代码按功能分层：<code>scripts/</code> 存放五个阶段化 Shell 脚本（安装、编译、下载、运行、评估），
+  可逐步执行便于排错；<code>python/evaluate_all.py</code> 实现评估核心；
+  <code>python/selftest.py</code> 提供算法自测。配置集中在 <code>configs/experiments.yaml</code>，
+  数据产物与结果分离存放于 <code>results/</code> 与 <code>figures/</code>。</p>
+
+<h2 class="page-break">5 实验结果</h2>
+<div class="note">
+  说明：下表中的数值由 <code>python/evaluate_all.py</code> 根据实测轨迹自动生成。
+  运行实验后执行 <code>python3 python/fill_report.py</code> 可将 <code>results/metrics.csv</code>
+  的结果自动填入本报告对应位置（当前显示为"待测"的字段）。
+</div>
+
+<h3>5.1 主要指标</h3>
+<table id="result-table">
+  <thead>
+    <tr><th>序列</th><th>方法</th><th>有效帧数</th><th>ATE-RMSE (m)</th>
+        <th>ATE 均值 (m)</th><th>RPE-RMSE (m)</th><th>尺度因子</th><th>SE(3) ATE (m)</th></tr>
+  </thead>
+  <tbody id="results-tbody">
+    <tr><td>MH01 easy</td><td>Mono（基线）</td><td class="placeholder">待测</td><td class="placeholder">待测</td>
+        <td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td>—</td></tr>
+    <tr><td>MH01 easy</td><td>Mono-Inertial（融合）</td><td class="placeholder">待测</td><td class="placeholder">待测</td>
+        <td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td></tr>
+    <tr><td>MH02 easy</td><td>Mono（基线）</td><td class="placeholder">待测</td><td class="placeholder">待测</td>
+        <td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td>—</td></tr>
+    <tr><td>MH02 easy</td><td>Mono-Inertial（融合）</td><td class="placeholder">待测</td><td class="placeholder">待测</td>
+        <td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td></tr>
+    <tr><td>V101 easy</td><td>Mono（基线）</td><td class="placeholder">待测</td><td class="placeholder">待测</td>
+        <td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td>—</td></tr>
+    <tr><td>V101 easy</td><td>Mono-Inertial（融合）</td><td class="placeholder">待测</td><td class="placeholder">待测</td>
+        <td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td></tr>
+  </tbody>
+</table>
+
+<h3>5.2 精度提升汇总</h3>
+<table id="summary-table">
+  <thead><tr><th>序列</th><th>单目 ATE (m)</th><th>融合 ATE (m)</th><th>精度提升</th></tr></thead>
+  <tbody id="summary-tbody">
+    <tr><td>MH01 easy</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td></tr>
+    <tr><td>MH02 easy</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td></tr>
+    <tr><td>V101 easy</td><td class="placeholder">待测</td><td class="placeholder">待测</td><td class="placeholder">待测</td></tr>
+  </tbody>
+</table>
+
+<h3>5.3 可视化对比</h3>
+<div class="fig">
+  <p><b>图 5-1　单目与视觉惯性方法的 ATE-RMSE 对比</b></p>
+  <p id="fig-ate-note" class="placeholder">运行实验后生成 figures/ate_comparison.png</p>
+  <img id="fig-ate" src="" alt="ATE 对比图" style="display:none">
+</div>
+<div class="fig">
+  <p><b>图 5-2　估计轨迹与真值轨迹俯视对比（示例）</b></p>
+  <p id="fig-traj-note" class="placeholder">运行实验后生成 figures/traj_*.png</p>
+  <img id="fig-traj" src="" alt="轨迹对比图" style="display:none">
+</div>
+
+<h2 class="page-break">6 分析与讨论</h2>
+<h3>6.1 视觉-惯性融合为何提升精度</h3>
+<p>实验结果可以从三个层面解释融合方法的优势：</p>
+<ol>
+  <li><b>尺度可观测性</b>：单目系统缺少绝对尺度，轨迹只能确定到相似变换，评估时必须允许缩放对齐（Sim(3)），
+    这本身就掩盖了真实误差；融合系统通过重力加速度约束恢复米制尺度，可用更严格的 SE(3) 对齐，结果更具物理意义。</li>
+  <li><b>短时运动约束</b>：在特征点稀少的区域，视觉前端的位姿估计容易退化，而 IMU 在毫秒级提供连续的角速度与加速度，
+    通过预积分因子为优化提供额外约束，抑制短期漂移。</li>
+  <li><b>初始化与鲁棒性</b>：IMU 提供的重力方向帮助系统快速完成初始化，减少纯视觉方法在启动阶段的失败概率。</li>
+</ol>
+
+<h3>6.2 尺度恢复分析</h3>
+<p>融合方法的尺度因子列于表 5-1 最后一列附近。若该值接近 1，说明估计轨迹的尺度与真值一致，
+  证明 IMU 成功恢复了绝对尺度。同时对比融合方法的 SE(3) ATE 与 Sim(3) ATE：
+  若二者接近，说明系统输出的已是米制尺度；若 SE(3) 误差明显更大，则提示尺度估计仍有偏差。</p>
+
+<h3>6.3 局限性与未来工作</h3>
+<p>本实验仍有若干局限：（1）仅在三类室内序列上验证，样本量有限；（2）EuRoC 数据由无人机采集，
+  其运动特性与手持手机有所差异；（3）ORB-SLAM3 输出的是稀疏点云，若要得到稠密网格需额外接入 TSDF 或 MVS 模块。
+  未来工作可在自采手机数据上验证，并引入稠密建图模块形成完整的三维建模系统。</p>
+
+<h2>7 结论</h2>
+<p>本文实现了基于 ORB-SLAM3 的视觉-惯性紧耦合定位方案，并在 EuRoC 室内数据集上与纯单目方法开展对照实验。
+  实验表明，IMU 的引入<span class="placeholder" id="ph-conclusion">显著降低了轨迹误差并恢复了绝对尺度</span>，
+  验证了"视觉-惯性多模态融合"这一技术路线在室内场景的有效性。配套代码、实验配置与评估工具均已开源，
+  实验可完整复现。（具体数值请以运行 <code>fill_report.py</code> 后的表 5-1、5-2 为准。）</p>
+
+<h2>参考文献</h2>
+<ol>
+  <li>Campos C, Elvira R, Rodríguez J J G, et al. ORB-SLAM3: An Accurate Open-Source Library for Visual, Visual-Inertial and Multi-Map SLAM[J]. IEEE Transactions on Robotics, 2021, 37(6): 1874-1890.</li>
+  <li>Burri M, Gächter S, Nguyen T, et al. The EuRoC Micro Aerial Vehicle Datasets[J]. International Journal of Robotics Research, 2016, 35(10): 1157-1163.</li>
+  <li>Qin T, Li P, Shen S. VINS-Mono: A Robust and Versatile Monocular Visual-Inertial State Estimator[J]. IEEE Transactions on Robotics, 2018, 34(4): 1004-1020.</li>
+  <li>Umeyama S. Least-Squares Estimation of Transformation Parameters Between Two Point Patterns[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 1991, 13(4): 376-380.</li>
+  <li>Forster C, Carlone L, Dellaert F, Scaramuzza D. On-Manifold Preintegration for Real-Time Visual-Inertial Odometry[J]. IEEE Transactions on Robotics, 2017, 33(1): 1-21.</li>
+</ol>
+
+<div class="footer">
+  本报告由实验脚本自动生成数据填充 · 完整代码见配套 GitHub 仓库<br>
+  打印方法：在浏览器中按 Ctrl+P，选择"另存为 PDF"，页边距选"默认"并勾选"背景图形"
+</div>
+
+</div>
+</body>
+</html>

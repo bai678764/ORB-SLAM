@@ -1,0 +1,43 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 40, left: 60, width: '1160px' }}>
+    <Text style={{ fontSize: 34, color: '#0E3F8C', fontWeight: 'bold' }}>03　实验设计：对照实验</Text>
+    <Text style={{ fontSize: 16, color: '#5B6776', marginTop: 4 }}>同一数据集、相同配置，仅 IMU 输入不同</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 112, left: 60, width: '1160px', height: '1px', background: '#D6DCE5' }} />
+
+  <Box style={{ position: 'absolute', top: 138, left: 60, width: '1160px', height: '98px', background: '#E8EFF8', borderRadius: 10, padding: 18, flexDirection: 'row', alignItems: 'center' }}>
+    <Text style={{ fontSize: 21, color: '#0E3F8C', fontWeight: 'bold', width: 200 }}>科学假设 H1</Text>
+    <Text style={{ fontSize: 21, color: '#1A2230', lineHeight: 1.5 }}>视觉-惯性融合的 ATE-RMSE 显著低于纯单目；H2：融合方法尺度因子接近 1，SE(3) 对齐误差与 Sim(3) 相当。</Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 256, left: 60, width: '560px', height: '250px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 22 }}>
+    <Text style={{ fontSize: 24, color: '#0E3F8C', fontWeight: 'bold' }}>数据集：EuRoC MAV</Text>
+    <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.75, marginTop: 12 }}>
+      苏黎世联邦理工发布，无人机采集<br />
+      双目灰度相机 20 Hz + IMU 200 Hz<br />
+      运动捕捉系统提供毫米级真值<br />
+      选取 MH01 / MH02 / V101 三个室内序列
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 256, left: 660, width: '560px', height: '250px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 22 }}>
+    <Text style={{ fontSize: 24, color: '#0E3F8C', fontWeight: 'bold' }}>对照方法</Text>
+    <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.75, marginTop: 12 }}>
+      基线：Monocular（纯单目，无尺度）<br />
+      改进：Mono-Inertial（视觉+IMU 紧耦合）<br />
+      控制变量：相同序列、相同词袋、相同内参<br />
+      因果归因：精度差异来自惯性融合本身
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 520, left: 60, width: '1160px', height: '132px', background: '#F0F7F3', border: '1px solid #D6E0DB', borderRadius: 10, padding: 18 }}>
+    <Text style={{ fontSize: 22, color: '#1F6E4E', fontWeight: 'bold' }}>实验流程：五步可复现</Text>
+    <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.5, marginTop: 8 }}>
+      1 环境搭建与编译　2 下载 EuRoC 数据　3 运行两种模式保存轨迹　4 Umeyama 对齐计算 ATE/RPE　5 汇总表格与对比图
+    </Text>
+  </Box>
+
+  <Text style={{ position: 'absolute', top: 676, left: 60, fontSize: 14, color: '#5B6776' }}>第五组 · 视觉-惯性室内三维建模</Text>
+  <Text style={{ position: 'absolute', top: 676, left: 1140, fontSize: 14, color: '#1E4FA8' }}>05</Text>
+</Slide>

@@ -1,0 +1,47 @@
+# 实验配置文件
+# 说明: 当前 shell 脚本用环境变量覆盖这些默认值；本文件作为实验设置的唯一权威记录。
+
+experiment:
+  name: "视觉-惯性融合室内三维定位精度评估"
+  datasets: "EuRoC MAV"
+  date: "2026-11"
+
+sequences:
+  - id: MH01
+    folder: MH_01_easy
+    label: "MH01 easy"
+    difficulty: easy
+  - id: MH02
+    folder: MH_02_easy
+    label: "MH02 easy"
+    difficulty: easy
+  - id: V101
+    folder: V1_01_easy
+    label: "V101 easy"
+    difficulty: easy
+
+methods:
+  - id: mono
+    name: "Mono (纯单目基线)"
+    config: "Examples/Monocular/EuRoC.yaml"
+    executable: "mono_euroc"
+    has_scale: false     # 单目无绝对尺度 -> ATE 用 Sim(3) 对齐
+  - id: monoi
+    name: "Mono-Inertial (视觉-惯性融合)"
+    config: "Examples/Monocular-Inertial/EuRoC.yaml"
+    executable: "mono_inertial_euroc"
+    has_scale: true      # IMU 恢复绝对尺度 -> 同时报告 SE(3) 与 Sim(3) ATE
+
+metrics:
+  ate:
+    alignment: "Sim(3) for mono, SE(3)+Sim(3) for mono-inertial"
+    unit: meter
+  rpe:
+    delta: 1
+    delta_unit: s
+
+paths:
+  orb_slam3: "~/Dev/ORB_SLAM3"
+  euroc_root: "~/Datasets/EuRoC"
+  results: "./results"
+  figures: "./figures"

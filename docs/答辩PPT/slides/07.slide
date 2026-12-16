@@ -1,0 +1,45 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 40, left: 60, width: '1160px' }}>
+    <Text style={{ fontSize: 34, color: '#0E3F8C', fontWeight: 'bold' }}>04　实验结果：精度对比</Text>
+    <Text style={{ fontSize: 16, color: '#5B6776', marginTop: 4 }}>ATE-RMSE（米），Sim(3) 对齐</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 112, left: 60, width: '1160px', height: '1px', background: '#D6DCE5' }} />
+
+  <Box style={{ position: 'absolute', top: 138, left: 60, width: '1160px', height: '330px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 24 }}>
+    <Table style={{ width: '100%', height: '100%' }}
+      defaultTextStyle={{ fontSize: 19, textAlign: 'center', color: '#1A2230' }}
+      defaultCellStyle={{ border: { left: { width: 1, color: '#D6DCE5' }, right: { width: 1, color: '#D6DCE5' }, top: { width: 1, color: '#D6DCE5' }, bottom: { width: 1, color: '#D6DCE5' } } }}
+      cells={[
+        [ { text: '序列', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1E4FA8' } } },
+          { text: '纯单目 ATE (m)', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1E4FA8' } } },
+          { text: '视觉惯性 ATE (m)', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1E4FA8' } } },
+          { text: '精度提升', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1E4FA8' } } } ],
+        [ 'MH01 easy', '待测', '待测', '待测' ],
+        [ { text: 'MH02 easy', cellStyle: { background: { color: '#F0F5FC' } } },
+          { text: '待测', cellStyle: { background: { color: '#F0F5FC' } } },
+          { text: '待测', cellStyle: { background: { color: '#F0F5FC' } } },
+          { text: '待测', cellStyle: { background: { color: '#F0F5FC' } } } ],
+        [ 'V101 easy', '待测', '待测', '待测' ],
+        [ { text: '平均', textStyle: { bold: true, color: '#0E3F8C' }, cellStyle: { background: { color: '#E8EFF8' } } },
+          { text: '待测', textStyle: { bold: true, color: '#0E3F8C' }, cellStyle: { background: { color: '#E8EFF8' } } },
+          { text: '待测', textStyle: { bold: true, color: '#0E3F8C' }, cellStyle: { background: { color: '#E8EFF8' } } },
+          { text: '待测', textStyle: { bold: true, color: '#0E3F8C' }, cellStyle: { background: { color: '#E8EFF8' } } } ],
+      ]}
+    />
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 488, left: 60, width: '1160px', height: '90px', background: '#FFF7ED', border: '1px solid #FAC775', borderRadius: 10, padding: 18, flexDirection: 'row', alignItems: 'center' }}>
+    <Text style={{ fontSize: 21, color: '#854F0B', fontWeight: 'bold', lineHeight: 1.5 }}>
+      数值由实测生成：运行实验后执行 python3 python/fill_report.py，本页与实验报告自动填入真实指标。
+      此处不以示例数据冒充实验结果。
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 596, left: 60, width: '1160px', height: '56px', background: '#1E4FA8', borderRadius: 8, padding: 12, flexDirection: 'row', alignItems: 'center' }}>
+    <Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>结论判据：融合方法 ATE 低于基线，且尺度因子接近 1，则假设 H1、H2 成立</Text>
+  </Box>
+
+  <Text style={{ position: 'absolute', top: 676, left: 60, fontSize: 14, color: '#5B6776' }}>第五组 · 视觉-惯性室内三维建模</Text>
+  <Text style={{ position: 'absolute', top: 676, left: 1140, fontSize: 14, color: '#1E4FA8' }}>07</Text>
+</Slide>

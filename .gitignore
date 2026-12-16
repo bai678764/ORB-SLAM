@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 数据集与轨迹（体积大，不入库）
+data/
+datasets/
+*.zip
+results/trajectories/*.txt
+results/evo/*.zip
+
+# 中间产物
+*.log
+.slidep/
+.DS_Store
+Thumbs.db
+
+# 报告自动填充备份
+*.pptx.bak

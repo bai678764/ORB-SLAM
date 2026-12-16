@@ -1,0 +1,43 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 40, left: 60, width: '1160px' }}>
+    <Text style={{ fontSize: 34, color: '#0E3F8C', fontWeight: 'bold' }}>05　结论与展望</Text>
+    <Text style={{ fontSize: 16, color: '#5B6776', marginTop: 4 }}>成果总结与后续方向</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 112, left: 60, width: '1160px', height: '1px', background: '#D6DCE5' }} />
+
+  <Box style={{ position: 'absolute', top: 140, left: 60, width: '1160px', height: '150px', background: '#1E4FA8', borderRadius: 12, padding: 28, flexDirection: 'row', alignItems: 'center' }}>
+    <Text style={{ fontSize: 27, color: '#FFFFFF', fontWeight: 'bold', lineHeight: 1.6 }}>
+      视觉-惯性紧耦合借助 IMU 恢复绝对尺度与短时运动先验，有效弥补纯视觉 SLAM 在室内场景的尺度二义性与弱纹理失效问题。
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 316, left: 60, width: '560px', height: '270px', background: '#F0F7F3', border: '1px solid #D6E0DB', borderRadius: 10, padding: 22 }}>
+    <Text style={{ fontSize: 24, color: '#1F6E4E', fontWeight: 'bold' }}>已完成</Text>
+    <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.75, marginTop: 12 }}>
+      可复现的 WSL2 实验环境<br />
+      ORB-SLAM3 编译与兼容补丁<br />
+      双模式对照实验脚本<br />
+      ATE/RPE 评估工具与 8 项自测<br />
+      HTML 实验报告与答辩材料
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 316, left: 660, width: '560px', height: '270px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 22 }}>
+    <Text style={{ fontSize: 24, color: '#0E3F8C', fontWeight: 'bold' }}>后续方向</Text>
+    <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.75, marginTop: 12 }}>
+      在自采手机数据上验证泛化性<br />
+      扩充序列样本与动态场景测试<br />
+      接入 TSDF / MVS 生成稠密网格<br />
+      与 VINS-Fusion 做横向对比<br />
+      部署到移动端实时运行
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 596, left: 60, width: '1160px', height: '56px', background: '#E8EFF8', borderRadius: 8, padding: 16, flexDirection: 'row', alignItems: 'center' }}>
+    <Text style={{ fontSize: 20, color: '#0E3F8C', fontWeight: 'bold' }}>全部代码、配置与报告已开源至 GitHub，实验可完整复现。</Text>
+  </Box>
+
+  <Text style={{ position: 'absolute', top: 676, left: 60, fontSize: 14, color: '#5B6776' }}>第五组 · 视觉-惯性室内三维建模</Text>
+  <Text style={{ position: 'absolute', top: 676, left: 1140, fontSize: 14, color: '#1E4FA8' }}>09</Text>
+</Slide>

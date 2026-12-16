@@ -1,0 +1,47 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 48, left: 60, width: '1160px' }}>
+    <Text style={{ fontSize: 36, color: '#0E3F8C', fontWeight: 'bold' }}>目录</Text>
+    <Text style={{ fontSize: 16, color: '#5B6776', marginTop: 6 }}>CONTENTS</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 132, left: 60, width: '1160px', height: '1px', background: '#D6DCE5' }} />
+
+  <Box style={{ position: 'absolute', top: 170, left: 60, width: '560px', gap: 26 }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 20, height: 88, background: '#F0F5FC', borderRadius: 10, padding: 18 }}>
+      <Text style={{ fontSize: 36, color: '#1E4FA8', fontWeight: 'bold', width: 60 }}>01</Text>
+      <Box><Text style={{ fontSize: 25, color: '#1A2230', fontWeight: 'bold' }}>研究背景与问题</Text>
+        <Text style={{ fontSize: 16, color: '#5B6776', marginTop: 4 }}>室内定位的难点与多模态融合动机</Text></Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 20, height: 88, background: '#F0F5FC', borderRadius: 10, padding: 18 }}>
+      <Text style={{ fontSize: 36, color: '#1E4FA8', fontWeight: 'bold', width: 60 }}>02</Text>
+      <Box><Text style={{ fontSize: 25, color: '#1A2230', fontWeight: 'bold' }}>技术方案</Text>
+        <Text style={{ fontSize: 16, color: '#5B6776', marginTop: 4 }}>ORB-SLAM3 视觉惯性紧耦合架构</Text></Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 20, height: 88, background: '#F0F5FC', borderRadius: 10, padding: 18 }}>
+      <Text style={{ fontSize: 36, color: '#1E4FA8', fontWeight: 'bold', width: 60 }}>03</Text>
+      <Box><Text style={{ fontSize: 25, color: '#1A2230', fontWeight: 'bold' }}>实验设计</Text>
+        <Text style={{ fontSize: 16, color: '#5B6776', marginTop: 4 }}>EuRoC 数据集与对照实验方法</Text></Box>
+    </Box>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 170, left: 660, width: '560px', gap: 26 }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 20, height: 88, background: '#F0F5FC', borderRadius: 10, padding: 18 }}>
+      <Text style={{ fontSize: 36, color: '#1E4FA8', fontWeight: 'bold', width: 60 }}>04</Text>
+      <Box><Text style={{ fontSize: 25, color: '#1A2230', fontWeight: 'bold' }}>结果与分析</Text>
+        <Text style={{ fontSize: 16, color: '#5B6776', marginTop: 4 }}>ATE 精度对比与尺度恢复验证</Text></Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 20, height: 88, background: '#F0F5FC', borderRadius: 10, padding: 18 }}>
+      <Text style={{ fontSize: 36, color: '#1E4FA8', fontWeight: 'bold', width: 60 }}>05</Text>
+      <Box><Text style={{ fontSize: 25, color: '#1A2230', fontWeight: 'bold' }}>结论与展望</Text>
+        <Text style={{ fontSize: 16, color: '#5B6776', marginTop: 4 }}>成果总结与后续方向</Text></Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 20, height: 88, background: '#E8EFF8', borderRadius: 10, padding: 18 }}>
+      <Text style={{ fontSize: 26, color: '#0E3F8C', fontWeight: 'bold', width: 60 }}>OK</Text>
+      <Box><Text style={{ fontSize: 25, color: '#0E3F8C', fontWeight: 'bold' }}>可复现交付</Text>
+        <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 4 }}>代码 + 数据 + 报告全部开源</Text></Box>
+    </Box>
+  </Box>
+
+  <Text style={{ position: 'absolute', top: 676, left: 60, fontSize: 14, color: '#5B6776' }}>第五组 · 视觉-惯性室内三维建模</Text>
+  <Text style={{ position: 'absolute', top: 676, left: 1140, fontSize: 14, color: '#1E4FA8' }}>02</Text>
+</Slide>

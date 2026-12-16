@@ -1,0 +1,49 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 40, left: 60, width: '1160px' }}>
+    <Text style={{ fontSize: 34, color: '#0E3F8C', fontWeight: 'bold' }}>评价指标与代码正确性验证</Text>
+    <Text style={{ fontSize: 16, color: '#5B6776', marginTop: 4 }}>先验证评估工具，再评估 SLAM 结果</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 112, left: 60, width: '1160px', height: '1px', background: '#D6DCE5' }} />
+
+  <Box style={{ position: 'absolute', top: 138, left: 60, width: '560px', height: '270px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 20 }}>
+    <Text style={{ fontSize: 23, color: '#0E3F8C', fontWeight: 'bold' }}>两类核心指标</Text>
+    <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.6, marginTop: 12 }}>
+      ATE 绝对轨迹误差：对齐后逐点位置偏差，反映全局一致性。
+      <br /><br />
+      RPE 相对位姿误差：固定时间间隔内的相对运动偏差，反映局部精度。
+      <br /><br />
+      单目用 Sim(3) 对齐；融合用 SE(3) 与 Sim(3) 双重对齐。
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 138, left: 660, width: '560px', height: '270px', background: '#E8EFF8', border: '1px solid #D6DCE5', borderRadius: 10, padding: 20 }}>
+    <Text style={{ fontSize: 23, color: '#0E3F8C', fontWeight: 'bold' }}>Umeyama 对齐</Text>
+    <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.55, marginTop: 10 }}>
+      对协方差矩阵做 SVD 分解，解析求最优相似变换：
+      <br />
+      R = U Vᵀ　　s = σ之和 / 方差
+      <br />
+      t = μ_dst − s R μ_src
+      <br />
+      无需迭代，一次求解。
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 424, left: 60, width: '1160px', height: '228px', background: '#F0F7F3', border: '1px solid #D6E0DB', borderRadius: 10, padding: 20 }}>
+    <Text style={{ fontSize: 23, color: '#1F6E4E', fontWeight: 'bold' }}>评估代码自测：8 / 8 项通过</Text>
+    <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.6, marginTop: 12 }}>
+      1. Umeyama 从相似变换恢复尺度 2.5 与平移 [1,2,3]　　PASS
+      <br />
+      2. SE(3) 对齐保持尺度为 1　　　PASS
+      <br />
+      3. 完美轨迹 ATE 近 0，加噪后升至 0.081 m　　PASS
+      <br />
+      4. Sim(3) 消除单目尺度误差，SE(3) 保留该误差　　PASS
+    </Text>
+    <Text style={{ fontSize: 16, color: '#1F6E4E', marginTop: 4 }}>结论：评估工具正确，后续结果可信。</Text>
+  </Box>
+
+  <Text style={{ position: 'absolute', top: 676, left: 60, fontSize: 14, color: '#5B6776' }}>第五组 · 视觉-惯性室内三维建模</Text>
+  <Text style={{ position: 'absolute', top: 676, left: 1140, fontSize: 14, color: '#1E4FA8' }}>06</Text>
+</Slide>

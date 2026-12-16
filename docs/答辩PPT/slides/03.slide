@@ -1,0 +1,42 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 40, left: 60, width: '1160px' }}>
+    <Text style={{ fontSize: 34, color: '#0E3F8C', fontWeight: 'bold' }}>01　研究背景与问题</Text>
+    <Text style={{ fontSize: 16, color: '#5B6776', marginTop: 4 }}>为什么室内建模需要视觉 + 惯性融合</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 112, left: 60, width: '1160px', height: '1px', background: '#D6DCE5' }} />
+
+  <Box style={{ position: 'absolute', top: 138, left: 60, width: '1160px', height: '96px', background: '#E8EFF8', borderRadius: 10, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 22 }}>
+    <Text style={{ fontSize: 40, color: '#1E4FA8', fontWeight: 'bold' }}>?</Text>
+    <Text style={{ fontSize: 23, color: '#1A2230', lineHeight: 1.5 }}>
+      室内无 GNSS 信号，定位必须自主完成。纯视觉 SLAM 在弱纹理、快速运动下易失效，且单目系统存在尺度二义性——重建结果只能确定到相似变换。
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 258, left: 60, width: '560px', height: '290px', background: '#FCFAFB', border: '1px solid #E0D6D9', borderRadius: 10, padding: 22 }}>
+    <Text style={{ fontSize: 26, color: '#A31F34', fontWeight: 'bold' }}>纯视觉方法的四个缺陷</Text>
+    <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.75, marginTop: 16 }}>
+      1. 尺度二义性：单目无法恢复真实尺寸<br />
+      2. 弱纹理失效：白墙、空地缺乏特征<br />
+      3. 运动模糊：快速移动导致跟踪丢失<br />
+      4. 光照突变：造成特征匹配错误
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 258, left: 660, width: '560px', height: '290px', background: '#F0F7F3', border: '1px solid #D6E0DB', borderRadius: 10, padding: 22 }}>
+    <Text style={{ fontSize: 26, color: '#1F6E4E', fontWeight: 'bold' }}>IMU 提供的互补能力</Text>
+    <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.75, marginTop: 16 }}>
+      1. 恢复尺度：重力加速度约束提供米制尺度<br />
+      2. 高频先验：200 Hz 输出短时运动信息<br />
+      3. 鲁棒跟踪：视觉退化时维持位姿连续<br />
+      4. 重力方向：初始化时提供世界坐标系对齐
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 570, left: 60, width: '1160px', height: '70px', background: '#1E4FA8', borderRadius: 8, padding: 16, flexDirection: 'row', alignItems: 'center' }}>
+    <Text style={{ fontSize: 22, color: '#FFFFFF', fontWeight: 'bold' }}>核心问题：惯性信息能否显著提升室内定位精度并恢复绝对尺度？</Text>
+  </Box>
+
+  <Text style={{ position: 'absolute', top: 676, left: 60, fontSize: 14, color: '#5B6776' }}>第五组 · 视觉-惯性室内三维建模</Text>
+  <Text style={{ position: 'absolute', top: 676, left: 1140, fontSize: 14, color: '#1E4FA8' }}>03</Text>
+</Slide>

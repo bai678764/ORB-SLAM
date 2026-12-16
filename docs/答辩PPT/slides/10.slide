@@ -1,0 +1,14 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#1E4FA8', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: '1280px', height: '10px', background: '#FFC107' }} />
+  <Box style={{ position: 'absolute', top: 180, left: 80, width: '1120px' }}>
+    <Text style={{ fontSize: 72, color: '#FFFFFF', fontWeight: 'bold', textAlign: 'center' }}>谢谢各位老师</Text>
+    <Text style={{ fontSize: 28, color: '#C9DBF5', textAlign: 'center', marginTop: 24 }}>欢迎批评指正</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 400, left: 340, width: '600px', height: '2px', background: '#FFC107' }} />
+  <Box style={{ position: 'absolute', top: 440, left: 80, width: '1120px' }}>
+    <Text style={{ fontSize: 22, color: '#E8EFF8', textAlign: 'center', lineHeight: 1.8 }}>
+      基于视觉-惯性紧耦合 SLAM 的室内定位与三维重建<br />
+      第五组　|　2026 年 11 月
+    </Text>
+  </Box>
+</Slide>

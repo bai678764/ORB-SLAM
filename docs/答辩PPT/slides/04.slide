@@ -1,0 +1,57 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: '1280px', height: '8px', background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 40, left: 60, width: '1160px' }}>
+    <Text style={{ fontSize: 34, color: '#0E3F8C', fontWeight: 'bold' }}>02　技术方案：ORB-SLAM3 视觉惯性紧耦合</Text>
+    <Text style={{ fontSize: 16, color: '#5B6776', marginTop: 4 }}>视觉前端 + IMU 预积分 + 联合优化</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 112, left: 60, width: '1160px', height: '1px', background: '#D6DCE5' }} />
+
+  <Box style={{ position: 'absolute', top: 138, left: 60, width: '1160px', height: '92px', flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+    <Box style={{ width: 200, height: 92, background: '#1E4FA8', borderRadius: 8, padding: 14, justifyContent: 'center' }}>
+      <Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold', textAlign: 'center' }}>图像 + IMU</Text>
+      <Text style={{ fontSize: 14, color: '#E8EFF8', textAlign: 'center', marginTop: 4 }}>多模态输入</Text>
+    </Box>
+    <Text style={{ fontSize: 24, color: '#3D7BD9' }}>-&gt;</Text>
+    <Box style={{ width: 200, height: 92, background: '#E8EFF8', border: '1px solid #D6DCE5', borderRadius: 8, padding: 14, justifyContent: 'center' }}>
+      <Text style={{ fontSize: 20, color: '#0E3F8C', fontWeight: 'bold', textAlign: 'center' }}>视觉前端</Text>
+      <Text style={{ fontSize: 14, color: '#4A5568', textAlign: 'center', marginTop: 4 }}>ORB 特征跟踪</Text>
+    </Box>
+    <Text style={{ fontSize: 24, color: '#3D7BD9' }}>-&gt;</Text>
+    <Box style={{ width: 200, height: 92, background: '#E8EFF8', border: '1px solid #D6DCE5', borderRadius: 8, padding: 14, justifyContent: 'center' }}>
+      <Text style={{ fontSize: 20, color: '#0E3F8C', fontWeight: 'bold', textAlign: 'center' }}>IMU 预积分</Text>
+      <Text style={{ fontSize: 14, color: '#4A5568', textAlign: 'center', marginTop: 4 }}>位姿增量约束</Text>
+    </Box>
+    <Text style={{ fontSize: 24, color: '#3D7BD9' }}>-&gt;</Text>
+    <Box style={{ width: 200, height: 92, background: '#1E4FA8', borderRadius: 8, padding: 14, justifyContent: 'center' }}>
+      <Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold', textAlign: 'center' }}>紧耦合优化</Text>
+      <Text style={{ fontSize: 14, color: '#E8EFF8', textAlign: 'center', marginTop: 4 }}>视觉+惯性联合</Text>
+    </Box>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 254, left: 60, width: '560px', height: '290px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 22 }}>
+    <Text style={{ fontSize: 25, color: '#0E3F8C', fontWeight: 'bold' }}>视觉-惯性初始化四步</Text>
+    <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.8, marginTop: 14 }}>
+      1. 纯视觉 SfM 估计相对位姿<br />
+      2. 视觉旋转与 IMU 积分对齐，求陀螺零偏<br />
+      3. 构建线性系统恢复尺度与重力方向<br />
+      4. 视觉重投影 + IMU 预积分联合优化
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 254, left: 660, width: '560px', height: '290px', background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 22 }}>
+    <Text style={{ fontSize: 25, color: '#0E3F8C', fontWeight: 'bold' }}>预积分约束的作用</Text>
+    <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.8, marginTop: 14 }}>
+      将两关键帧间的 IMU 测量预积为相对位姿增量：<br />
+      ΔR = ∏ exp((ω − b<sub>g</sub>)Δt)<br />
+      Δv = Σ ΔR(a − b<sub>a</sub>)Δt<br />
+      优化时作为因子加入，无需重复积分。
+    </Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 566, left: 60, width: '1160px', height: '74px', background: '#E8EFF8', borderRadius: 8, padding: 16, flexDirection: 'row', alignItems: 'center' }}>
+    <Text style={{ fontSize: 21, color: '#0E3F8C', fontWeight: 'bold' }}>关键差异：初始化成功后系统获得米制尺度，可用更严格的 SE(3) 对齐评估，结果更具物理意义</Text>
+  </Box>
+
+  <Text style={{ position: 'absolute', top: 676, left: 60, fontSize: 14, color: '#5B6776' }}>第五组 · 视觉-惯性室内三维建模</Text>
+  <Text style={{ position: 'absolute', top: 676, left: 1140, fontSize: 14, color: '#1E4FA8' }}>04</Text>
+</Slide>
