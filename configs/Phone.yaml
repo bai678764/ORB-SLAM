@@ -1,0 +1,56 @@
+%YAML:1.0
+
+# ------------------------------------------------------------------
+# 手机单目相机配置（近似内参，适用于视频缩放至宽度 640）
+# 说明：内参为常见手机主摄的估算值。若重建效果不佳，可用
+#       python/estimate_intrinsics.py 根据你的视频自动估算后替换。
+# ------------------------------------------------------------------
+
+Camera.type: "PinHole"
+
+# 相机内参（640 宽，4:3 或 16:9 视频按比例缩放后的近似值）
+Camera.fx: 560.0
+Camera.fy: 560.0
+Camera.cx: 320.0
+Camera.cy: 240.0
+
+# 畸变系数（手机主摄畸变较小，先设为 0）
+Camera.k1: 0.0
+Camera.k2: 0.0
+Camera.p1: 0.0
+Camera.p2: 0.0
+Camera.k3: 0.0
+
+# 图像尺寸（须与 video_to_euroc.py --width 640 对应）
+Camera.width: 640
+Camera.height: 480
+
+# 视频帧率（抽帧后，30fps 视频 --step 3 -> 10fps）
+Camera.fps: 10.0
+
+Camera.RGB: 1
+Camera.bf: 0.0
+ThDepth: 0.0
+
+# ------------------------------------------------------------------
+# ORB 特征提取参数（室内场景，适当增加特征点数量）
+# ------------------------------------------------------------------
+ORBextractor.nFeatures: 1200
+ORBextractor.scaleFactor: 1.2
+ORBextractor.nLevels: 8
+ORBextractor.iniThFAST: 20
+ORBextractor.minThFAST: 7
+
+# ------------------------------------------------------------------
+# 可视化参数
+# ------------------------------------------------------------------
+Viewer.KeyFrameSize: 0.05
+Viewer.KeyFrameLineWidth: 1
+Viewer.GraphLineWidth: 0.9
+Viewer.PointSize: 2
+Viewer.CameraSize: 0.08
+Viewer.CameraLineWidth: 3
+Viewer.ViewpointX: 0
+Viewer.ViewpointY: -10
+Viewer.ViewpointZ: -0.1
+Viewer.ViewpointF: 500
