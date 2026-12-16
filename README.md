@@ -129,9 +129,20 @@ python3 python/evaluate_all.py
 
 实验跑完后，一条命令同时更新两份文档：
 
+**Windows 用户**：直接双击项目根目录的 `一键填充报告.bat` 和 `一键填充PPT.bat`，
+或在命令行（注意用 `python`，Windows 没有 `python3`）：
+
+```cmd
+cd /d D:\virecon\vi_slam_lab
+python python\fill_report.py
+python python\fill_ppt.py
+```
+
+**Linux / Mac 用户**：
+
 ```bash
-python3 python/fill_report.py   # 把 metrics.csv 填入 HTML 报告
-python3 python/fill_ppt.py      # 把 metrics.csv 填入 PPT 第 7 页结果表
+python3 python/fill_report.py
+python3 python/fill_ppt.py
 ```
 
 填充脚本仅用标准库，无需额外依赖。报告中的图片以 base64 内嵌，打印成 PDF 时不会丢失。

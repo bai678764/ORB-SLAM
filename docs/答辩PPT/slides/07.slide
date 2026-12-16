@@ -31,7 +31,7 @@
 
   <Box style={{ position: 'absolute', top: 488, left: 60, width: '1160px', height: '90px', background: '#FFF7ED', border: '1px solid #FAC775', borderRadius: 10, padding: 18, flexDirection: 'row', alignItems: 'center' }}>
     <Text style={{ fontSize: 21, color: '#854F0B', fontWeight: 'bold', lineHeight: 1.5 }}>
-      数值由实测生成：运行实验后执行 python3 python/fill_report.py，本页与实验报告自动填入真实指标。
+      数值由实测生成：跑完实验后双击「一键填充PPT.bat」即可自动填入真实指标。
       此处不以示例数据冒充实验结果。
     </Text>
   </Box>
