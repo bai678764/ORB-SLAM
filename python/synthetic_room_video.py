@@ -32,6 +32,7 @@ def quad_color(kind, i, j):
     palettes = {
         "floor":   [(222, 222, 214), (58, 78, 108)],
         "back":    [(232, 232, 226), (86, 126, 168)],
+        "front":   [(228, 220, 210), (150, 110, 90)],
         "left":    [(198, 212, 228), (116, 148, 182)],
         "right":   [(214, 204, 194), (146, 116, 96)],
         "ceil":    [(238, 238, 238), (202, 202, 202)],
@@ -52,6 +53,7 @@ def make_quads():
 
     grid_quads("floor", lambda x, y: (x, y, 0.0), int(ROOM_X/step), int(ROOM_Y/step))
     grid_quads("back", lambda x, z: (x, ROOM_Y, z), int(ROOM_X/step), int(ROOM_Z/step))
+    grid_quads("front", lambda x, z: (x, 0.0, z), int(ROOM_X/step), int(ROOM_Z/step))
     grid_quads("left", lambda y, z: (0.0, y, z), int(ROOM_Y/step), int(ROOM_Z/step))
     grid_quads("right", lambda y, z: (ROOM_X, y, z), int(ROOM_Y/step), int(ROOM_Z/step))
     grid_quads("ceil", lambda x, y: (x, y, ROOM_Z), int(ROOM_X/step), int(ROOM_Y/step))
@@ -75,16 +77,19 @@ def make_quads():
 
 
 def camera_pose(t):
-    """相机沿椭圆轨迹飞行，主要朝房间中心、略带切线偏移，兼顾视差与视野填充。"""
-    ang = 2 * math.pi * t
-    a, b = 1.4, 1.0
-    C = np.array([ROOM_X/2 + a*math.cos(ang),
-                  ROOM_Y/2 + b*math.sin(ang),
-                  1.5])
-    target = np.array([ROOM_X/2, ROOM_Y/2 + 0.4, 1.3])
-    inward = target - C
-    tangent = np.array([-a*math.sin(ang), b*math.cos(ang), 0.0])
-    fwd = inward/np.linalg.norm(inward)*0.8 + tangent/np.linalg.norm(tangent)*0.2
+    """相机沿房间内矩形路径前进，朝向为运动切线（真正的前进视差）。"""
+    # 矩形路径四个角（房间内缩 1m）
+    x0, x1, y0, y1 = 1.0, ROOM_X-1.0, 1.0, ROOM_Y-1.0
+    corners = [(x0,y0),(x1,y0),(x1,y1),(x0,y1),(x0,y0)]
+    s = (t % 1.0) * 4.0           # 0..4 走过四条边
+    seg = int(s) % 4
+    frac = s - int(s)
+    p0 = np.array(corners[seg], dtype=float)
+    p1 = np.array(corners[seg+1], dtype=float)
+    xy = p0 + (p1-p0)*frac
+    C = np.array([xy[0], xy[1], 1.5])
+    # 前进方向 = 当前边方向
+    fwd = np.array([p1[0]-p0[0], p1[1]-p0[1], 0.0])
     fwd = fwd/np.linalg.norm(fwd)
     up = np.array([0, 0, 1])
     right = np.cross(fwd, up); right = right/np.linalg.norm(right)
