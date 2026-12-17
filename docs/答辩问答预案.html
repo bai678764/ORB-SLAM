@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>答辩问答预案 · 视觉惯性 SLAM</title>
+<style>
+  @page{size:A4;margin:18mm 16mm;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#1a2332;background:#eef1f5;font-size:14px;line-height:1.7}
+  .paper{max-width:860px;margin:26px auto;background:#fff;padding:48px 58px 60px;box-shadow:0 2px 18px rgba(0,0,0,.08)}
+  h1{font-size:26px;text-align:center;color:#12263f;margin-bottom:6px}
+  .sub{text-align:center;color:#5b6776;font-size:14px;margin-bottom:24px}
+  h2{font-size:18px;margin:30px 0 12px;padding:7px 0 7px 13px;border-left:5px solid #1d4ed8;border-bottom:1px solid #dfe5ee;background:linear-gradient(90deg,#f5f8ff,transparent)}
+  .qa{border:1px solid #dfe5ee;border-radius:10px;padding:14px 18px;margin:12px 0;page-break-inside:avoid}
+  .qa .q{font-size:15px;font-weight:600;color:#0e3f8c;margin-bottom:7px}
+  .qa .q::before{content:"Q";display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;background:#1d4ed8;color:#fff;border-radius:5px;font-size:12px;margin-right:9px}
+  .qa .a{color:#1a2332}
+  .qa .a::before{content:"A";display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;background:#0f766e;color:#fff;border-radius:5px;font-size:12px;margin-right:9px;vertical-align:top}
+  .key{background:#fff6e6;border-left:3px solid #d97706;padding:6px 12px;border-radius:0 6px 6px 0;margin-top:8px;font-size:13px;color:#7c4a03}
+  .honest{background:#fef2f2;border-left:3px solid #b91c1c;padding:6px 12px;border-radius:0 6px 6px 0;margin-top:8px;font-size:13px;color:#791f1f}
+  .tip{background:#eff4ff;border:1px dashed #93b4e6;border-radius:8px;padding:12px 16px;margin:14px 0;font-size:13px;color:#284b7c}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
+  th,td{border:1px solid #dfe5ee;padding:7px 10px;text-align:left}
+  th{background:#eef3fb;color:#17365d}
+  .footer{margin-top:40px;border-top:1px solid #dfe5ee;padding-top:14px;color:#5b6776;font-size:12px;text-align:center}
+  @media print{body{background:#fff}.paper{box-shadow:none;margin:0;padding:0;max-width:none}.qa{page-break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="paper">
+  <h1>答辩问答预案</h1>
+  <div class="sub">基于视觉-惯性紧耦合 SLAM 的室内定位与三维重建 · 第五组</div>
+
+  <div class="tip"><b>使用说明：</b>下面是老师最可能追问的问题和标准答法。标 <b>关键</b> 的是核心必背，标 <b>诚实</b> 的是容易被抓、必须坦白的点。回答时先给结论，再补一句解释，不要绕。</div>
+
+  <h2>一、背景与动机</h2>
+
+  <div class="qa">
+    <div class="q">你们这个实验到底要解决什么问题？</div>
+    <div class="a">解决室内环境下"设备如何知道自己在哪、并建出房间地图"的问题。室内没有 GPS，只能靠自身传感器。我们验证的是：给摄像头加上 IMU，能不能让定位更准。
+      <div class="key">关键：一句话——"证明加 IMU 能让室内定位更准"，全程围绕这句话展开。</div>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q">为什么不用 GPS / 为什么不用激光雷达？</div>
+    <div class="a">GPS 在室内信号弱、精度不够；激光雷达成本高、手机没有。视觉传感器便宜、普遍（手机都有），配合 IMU 是消费级设备最现实的方案。</div>
+  </div>
+
+  <div class="qa">
+    <div class="q">纯视觉 SLAM 有什么硬伤？</div>
+    <div class="a">四个：单目有尺度二义性（不知真实大小）；弱纹理表面（白墙）提取不到特征；快速运动产生运动模糊；光照突变导致匹配失败。IMU 恰好能补这几点。</div>
+  </div>
+
+  <h2>二、方法与技术</h2>
+
+  <div class="qa">
+    <div class="q">什么是"紧耦合"？和松耦合区别？</div>
+    <div class="a">紧耦合是把视觉重投影误差和 IMU 预积分误差放进同一个优化目标函数里联合求解，两类信息相互约束。松耦合是分别用视觉和 IMU 算出结果再融合（比如 Kalman 滤波），信息损失更大。
+      <div class="key">关键：这是课题名里"融合"二字的落点，一定要说清"同一个优化问题一起解"。</div>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q">为什么选 ORB-SLAM3？</div>
+    <div class="a">它是视觉/视觉惯性 SLAM 的经典开源框架，支持单目+IMU，工程成熟、结果可复现，有标准的 EuRoC 评测流程，适合作为课程实验平台。</div>
+  </div>
+
+  <div class="qa">
+    <div class="q">IMU 预积分是什么？为什么需要？</div>
+    <div class="a">IMU 原始数据是高频的角速度和加速度。优化时状态会反复迭代，每次重新积分代价太大。预积分把两关键帧间的惯性测量预先累积成相对运动增量，作为约束因子加入优化，状态更新时不用重算，大幅提速。</div>
+  </div>
+
+  <div class="qa">
+    <div class="q">视觉惯性初始化做了什么？</div>
+    <div class="a">单目 VIO 启动时要先确定尺度、重力方向和传感器零偏。ORB-SLAM3 分四步：纯视觉 SfM 估计初始运动 → 视觉与 IMU 旋转对齐求陀螺零偏 → 线性系统恢复尺度、重力和加速度零偏 → 联合优化精修。初始化成功后系统才有米制尺度。</div>
+  </div>
+
+  <div class="qa">
+    <div class="q">ORB 特征是什么？为什么用它？</div>
+    <div class="a">ORB 是 FAST 角点检测加 BRIEF 描述子，优点是计算快、有旋转不变性、二值描述子匹配效率高，适合实时 SLAM。</div>
+  </div>
+
+  <div class="qa">
+    <div class="q">回环检测的作用？</div>
+    <div class="a">用词袋模型 DBoW 检测相机是否回到曾经到过的地方，检测到后做位姿图优化，消除长时间运行积累的漂移，保证全局地图一致。</div>
+  </div>
+
+  <h2>三、实验与结果</h2>
+
+  <div class="qa">
+    <div class="q">ATE 和 RPE 有什么区别？你们为什么用 ATE？</div>
+    <div class="a">ATE 是绝对轨迹误差，对齐后逐点位置偏差，反映全局一致性；RPE 是相对位姿误差，固定时间间隔内的运动偏差，反映局部精度。我们主要看 ATE，因为它最能体现"整体定位准不准"这个核心问题。</div>
+  </div>
+
+  <div class="qa">
+    <div class="q">为什么单目用 Sim(3) 对齐，融合用 SE(3)/Sim(3) 双重对齐？</div>
+    <div class="a">纯单目没有绝对尺度，估计轨迹和真值可能差一个缩放，所以必须允许缩放的 Sim(3) 对齐。视觉惯性恢复了米制尺度，所以可以用更严格的、不允许缩放的 SE(3) 对齐；同时报 Sim(3) 是为了公平对比。如果 SE(3) 和 Sim(3) 误差接近，就说明尺度恢复成功。
+      <div class="key">关键：这直接回答了"IMU 到底有没有恢复尺度"这个核心论点。</div>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q">Umeyama 算法是什么？</div>
+    <div class="a">一种解析求解两条轨迹之间最优相似变换的方法。对协方差矩阵做 SVD 分解，直接求出旋转、平移和缩放，不需要迭代，一次算出，速度快且稳定。</div>
+  </div>
+
+  <div class="qa">
+    <div class="q">你们的实验结论数字是多少？</div>
+    <div class="a">在 EuRoC MH01 序列上，ATE-RMSE 从纯单目的 0.0368 米降到视觉惯性融合的 0.0217 米，精度提升 40.9%，最大误差从 0.134 米降到 0.060 米。说明 IMU 不仅提升平均精度，还抑制了最坏情况的漂移。</div>
+  </div>
+
+  <div class="qa">
+    <div class="q">40.9% 是怎么算的？</div>
+    <div class="a">用 (基线误差 − 融合误差) / 基线误差 = (0.0368 − 0.0217) / 0.0368 = 40.9%。</div>
+  </div>
+
+  <div class="qa">
+    <div class="q">为什么用 EuRoC 数据集？</div>
+    <div class="a">它是 SLAM 领域公认的视觉惯性基准数据集，由 ETH 用无人机在室内采集，提供同步的双目图像、IMU 和毫米级运动捕捉真值，方便公平评测和对比。</div>
+  </div>
+
+  <h2>四、诚实问题（必看）</h2>
+
+  <div class="qa">
+    <div class="q">你们只跑了一个序列，结果有说服力吗？</div>
+    <div class="a">确实只完整跑了 MH01 一个序列，样本量有限，这是我们工作的不足。MH01 是 easy 难度、纹理丰富，结果相对理想，尚不能说明在中等/困难序列或动态场景下的表现。改进方向是补充 MH02、V101 等序列，做多序列统计。
+      <div class="honest">诚实：不要硬说"足够"，承认样本少反而显得严谨；立刻接"但流程可复现、结论方向明确"，把话圆回来。</div>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q">你们说要做三维重建，实际做到什么程度？</div>
+    <div class="a">我们完成的是视觉惯性定位与稀疏点云地图——系统输出相机轨迹和关键帧的三维点云，验证了定位精度和尺度恢复。稠密网格模型（TSDF/MVS）还没做，这是后续方向。课题重点在"定位准"，这是三维建模的基础。
+      <div class="honest">诚实：一定要说清是"稀疏点云"不是"完整三维模型"，否则老师问"模型在哪"会答不上来。</div>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q">你们尝试用自己的手机数据了吗？结果怎么样？</div>
+    <div class="a">尝试了。我们写了视频转图像序列的脚本，跑通了完整流程，但自采视频因为拍摄时长短、运动幅度和纹理不足，单目跟踪频繁丢失，没能建出高质量地图。我们用程序合成的棋盘格场景做了验证，同样因为规则纹理导致特征匹配歧义而失败。所以定量结论以 EuRoC 公开数据集为准。这让我们认识到真实数据采集的质量控制是工程上的难点。
+      <div class="honest">诚实：主动说失败，不要藏。老师如果自己看过你的代码，发现你说"自采成功"会非常尴尬。承认失败 + 说清收获，是加分不是减分。</div>
+    </div>
+  </div>
+
+  <div class="qa">
+    <div class="q">这个系统有什么实际应用？</div>
+    <div class="a">机器人自主导航（需要地图才能行走）、AR 家具摆放（需要知道手机位置）、装修量房（走一圈出户型）、数字孪生（把真实房间搬进计算机）。我们的工作是这套系统的定位基础模块。</div>
+  </div>
+
+  <h2>五、收尾速查</h2>
+  <table>
+    <tr><th>被问到</th><th>一句话回答</th></tr>
+    <tr><td>核心贡献</td><td>用对照实验证明 IMU 让室内定位误差降 40.9%</td></tr>
+    <tr><td>创新点</td><td>工程复现 + 规范的 ATE/RPE 对照评估 + 可复现实验流程</td></tr>
+    <tr><td>不足</td><td>单序列、稀疏建图、自采数据未成功</td></tr>
+    <tr><td>未来工作</td><td>多序列验证、稠密建图、移动端部署、VINS-Fusion 对比</td></tr>
+  </table>
+
+  <div class="footer">本预案与实验报告、答辩 PPT、成果展示页配套使用 · 打印方法：浏览器 Ctrl+P 另存为 PDF</div>
+</div>
+</body>
+</html>
