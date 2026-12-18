@@ -47,7 +47,7 @@ def tile_color(i, j, k):
     return (int(b), int(g), int(r))  # BGR
 
 
-def make_quads(step=0.3):
+def make_quads(step=0.22):
     quads = []
     def grid(fn, nx, ny, base):
         for i in range(nx):
@@ -76,14 +76,21 @@ def make_quads(step=0.3):
 
 
 def camera_pose(t):
-    a, b = 1.5, 1.0
-    ang = 2*math.pi*t
-    C = np.array([ROOM_X/2 + a*math.cos(ang), ROOM_Y/2 + b*math.sin(ang), 1.5])
-    target = np.array([ROOM_X/2, ROOM_Y/2, 1.4])
-    fwd = target - C; fwd = fwd/np.linalg.norm(fwd)
-    up = np.array([0,0,1])
-    right = np.cross(fwd,up); right = right/np.linalg.norm(right)
-    up2 = np.cross(right,fwd)
+    """相机沿房间内矩形路径走一圈，朝向为前进方向（平移主导 -> 大视差，可稳定三角化）。
+    前进时正对前方的墙，前后帧看到同一片墙面，能重建出房间四壁。"""
+    x0,x1,y0,y1 = 1.2, ROOM_X-1.2, 1.2, ROOM_Y-1.2
+    corners=[(x0,y0),(x1,y0),(x1,y1),(x0,y1),(x0,y0)]
+    s=(t%1.0)*4.0
+    seg=int(s)%4
+    frac=s-int(s)
+    p0=np.array(corners[seg],float); p1=np.array(corners[seg+1],float)
+    xy=p0+(p1-p0)*frac
+    C=np.array([xy[0],xy[1],1.5])
+    fwd=np.array([p1[0]-p0[0], p1[1]-p0[1], 0.0])  # 朝前进方向（正对前方墙）
+    fwd=fwd/np.linalg.norm(fwd)
+    up_ref=np.array([0,0,1])
+    right=np.cross(fwd,up_ref); right=right/np.linalg.norm(right)
+    up2=np.cross(right,fwd)
     return C, np.stack([right,up2,fwd],axis=1)
 
 
@@ -114,9 +121,9 @@ def generate_video(path, frames=600, fps=30):
 # ---------------------------------------------------------------- #
 # 阶段 B：真实 SfM 重建（SIFT → 本质矩阵 → 三角化）
 # ---------------------------------------------------------------- #
-def reconstruct(video_path, sample_step=6, max_frames=180):
+def reconstruct(video_path, sample_step=2, max_frames=300):
     K=np.array([[FX,0,CX],[0,FY,CY],[0,0,1]],dtype=np.float64)
-    sift=cv2.SIFT_create(nfeatures=2500)
+    sift=cv2.SIFT_create(nfeatures=3500)
     bf=cv2.BFMatcher(cv2.NORM_L2)
 
     # 顺序读取全部帧（按 sample_step 采样）
@@ -183,7 +190,7 @@ def reconstruct(video_path, sample_step=6, max_frames=180):
     # 体素降采样（简单网格去重）
     vox={}
     for p in cloud:
-        key=(round(p[0]*5),round(p[1]*5),round(p[2]*5))
+        key=(round(p[0]*8),round(p[1]*8),round(p[2]*8))
         vox[key]=p
     cloud=np.array(list(vox.values()))
     return cloud, processed
@@ -231,7 +238,7 @@ def main():
 
     video=out/'room_video.mp4'
     print("阶段A: 生成带随机纹理的室内视频...")
-    n=generate_video(video)
+    n=generate_video(video, frames=900)
     print(f"  生成 {n} 帧 -> {video}")
 
     print("阶段B: 从视频做真实 SfM 重建...")
