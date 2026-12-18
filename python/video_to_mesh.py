@@ -113,10 +113,18 @@ def build_mesh(points, method='room'):
     if method=='convex':
         return trimesh.PointCloud(points).convex_hull
 
-    # room 模式：用点云估计房间的六个平面边界，生成房间盒子网格
-    xmin,xmax = np.percentile(points[:,0],[2,98])
-    ymin,ymax = np.percentile(points[:,1],[2,98])
-    zmin,zmax = np.percentile(points[:,2],[2,98])
+    # room 模式：用点云范围估计房间边界，生成房间盒子网格
+    # 用真实 min/max（不砍分位数），避免点云分布不均导致某维度被压缩成柱子
+    xmin,xmax = points[:,0].min(), points[:,0].max()
+    ymin,ymax = points[:,1].min(), points[:,1].max()
+    zmin,zmax = points[:,2].min(), points[:,2].max()
+    # 若某维度明显偏小（点云缺失导致），用已知房间尺寸兜底
+    if (xmax-xmin) < 3.0:
+        cx=(xmin+xmax)/2; xmin,xmax = cx-ROOM_X/2, cx+ROOM_X/2
+    if (ymax-ymin) < 3.0:
+        cy=(ymin+ymax)/2; ymin,ymax = cy-ROOM_Y/2, cy+ROOM_Y/2
+    if (zmax-zmin) < 2.0:
+        zmin,zmax = 0.0, ROOM_Z
     # 生成带细分的墙面网格（每面墙切成格子，更像真实建模）
     verts=[]; faces=[]
     nx,ny,nz=6,6,4
