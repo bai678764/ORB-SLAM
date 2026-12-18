@@ -1166,7 +1166,7 @@ const RW=7,RD=6,RH=3.2;
 const room=new THREE.Group();scene.add(room);
 
 // 地板（木色）+ 地板条纹
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(RW,RD),texMat(2,2,0x9a7a52));
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(RW,RD),texMat(2,2,0xc4a070));
 floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;room.add(floor);
 for(let i=0;i<12;i++){
   const strip=new THREE.Mesh(new THREE.PlaneGeometry(0.02,RD),mat(0x8a6b45,0.9));
@@ -1179,14 +1179,14 @@ const rugIn=new THREE.Mesh(new THREE.PlaneGeometry(2.9,1.9),mat(0xc96a55,1));
 rugIn.rotation.x=-Math.PI/2;rugIn.position.set(0,0.014,0.3);room.add(rugIn);
 
 // 墙（浅米色）
-const wallMat=texMat(1.5,1,0xd8d2c4);
+const wallMat=texMat(1.5,1,0xffffff);
 const back=new THREE.Mesh(new THREE.PlaneGeometry(RW,RH),wallMat);
 back.position.set(0,RH/2,-RD/2);back.receiveShadow=true;room.add(back);
 const front=new THREE.Mesh(new THREE.PlaneGeometry(RW,RH),wallMat);
 front.position.set(0,RH/2,RD/2);front.rotation.y=Math.PI;front.receiveShadow=true;room.add(front);
-const left=new THREE.Mesh(new THREE.PlaneGeometry(RD,RH),texMat(1.2,1,0xd0d8e0));
+const left=new THREE.Mesh(new THREE.PlaneGeometry(RD,RH),texMat(1.2,1,0xf0f4ff));
 left.position.set(-RW/2,RH/2,0);left.rotation.y=Math.PI/2;left.receiveShadow=true;room.add(left);
-const right=new THREE.Mesh(new THREE.PlaneGeometry(RD,RH),texMat(1.2,1,0xd8d0c4));
+const right=new THREE.Mesh(new THREE.PlaneGeometry(RD,RH),texMat(1.2,1,0xfff8f0));
 right.position.set(RW/2,RH/2,0);right.rotation.y=-Math.PI/2;right.receiveShadow=true;room.add(right);
 
 // 踢脚线
