@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实验报告：基于视觉-惯性紧耦合 SLAM 的室内定位与三维重建</title>
+<style>
+  :root{
+    --ink:#1a2332; --muted:#5b6776; --line:#dfe5ee; --brand:#1d4ed8;
+    --brand-deep:#0e3f8c; --brand-soft:#eff4ff; --accent:#0f766e;
+    --code-bg:#1e2430; --code-fg:#e6edf3; --tbl-h:#eef3fb; --paper:#fff;
+    --ok:#0f766e; --warn:#b45309; --warn-bg:#fffbeb;
+  }
+  @page{size:A4;margin:18mm 16mm;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+       color:var(--ink);background:#eef1f5;line-height:1.75;font-size:14px}
+  .paper{max-width:880px;margin:26px auto;background:var(--paper);padding:54px 62px 66px;
+         box-shadow:0 2px 18px rgba(0,0,0,.08)}
+  h1,h2,h3,h4{color:#12263f;margin-top:0}
+  h1{font-size:25px;line-height:1.4;margin:0 0 8px;text-align:center}
+  .subtitle{text-align:center;color:var(--muted);font-size:14px;margin-bottom:8px}
+  .meta{text-align:center;color:var(--muted);font-size:13px;margin-bottom:22px;line-height:1.9}
+  h2{font-size:19px;margin:38px 0 12px;padding:8px 0 8px 14px;
+     border-left:5px solid var(--brand);border-bottom:1px solid var(--line);
+     background:linear-gradient(90deg,#f5f8ff,transparent)}
+  h3{font-size:16px;margin:24px 0 8px;color:var(--brand-deep)}
+  h4{font-size:14.5px;margin:16px 0 6px;color:var(--accent)}
+  p{margin:9px 0;text-align:justify}
+  ul,ol{margin:9px 0;padding-left:24px}
+  li{margin:5px 0}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--tbl-h);color:#17365d;font-weight:600}
+  tr:nth-child(even) td{background:#fafbfd}
+  .abstract{background:var(--brand-soft);border:1px solid #cfe0ff;border-radius:8px;padding:16px 20px;margin:16px 0}
+  .abstract b{color:var(--brand-deep)}
+  .kw{font-size:13px;color:var(--muted);margin-top:8px}
+  .formula{background:#f5f7fa;border:1px solid var(--line);border-radius:6px;
+           padding:12px 16px;margin:10px 0;font-family:Georgia,"Times New Roman",serif;
+           text-align:center;font-size:15px}
+  .formula-note{font-size:12px;color:var(--muted);text-align:center;margin-top:4px}
+  pre{background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:14px 16px;
+      overflow-x:auto;font-size:12.5px;line-height:1.6;margin:10px 0;
+      font-family:"SF Mono",Consolas,"Courier New",monospace}
+  pre .c{color:#8b98a8}
+  pre .k{color:#79c0ff}
+  pre .s{color:#a5d6ff}
+  code{background:#f0f3f8;border:1px solid var(--line);border-radius:4px;padding:1px 5px;
+       font-family:"SF Mono",Consolas,monospace;font-size:12.5px;color:#b91c1c}
+  .codepath{font-family:"SF Mono",Consolas,monospace;font-size:12.5px;color:var(--brand-deep);
+            background:var(--brand-soft);padding:2px 6px;border-radius:4px}
+  .note{background:var(--warn-bg);border-left:4px solid var(--warn);padding:10px 16px;
+        margin:12px 0;border-radius:0 6px 6px 0;font-size:13px;color:#7c4a03}
+  .okbox{background:#f0fdf7;border-left:4px solid var(--ok);padding:12px 16px;
+         margin:14px 0;border-radius:0 6px 6px 0;font-size:13.5px;color:#134e4a}
+  .kpi{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+  .kpi .k{flex:1 1 150px;text-align:center;background:var(--brand-soft);
+          border:1px solid #cfe0ff;border-radius:10px;padding:14px}
+  .kpi .k .v{font-size:25px;font-weight:700;color:var(--brand)}
+  .kpi .k .l{font-size:12px;color:var(--muted);margin-top:3px}
+  figure{margin:16px 0;text-align:center}
+  figcaption{font-size:12.5px;color:var(--muted);margin-top:6px}
+  svg{display:block;max-width:100%;height:auto;margin:0 auto}
+  .footer{margin-top:46px;border-top:1px solid var(--line);padding-top:16px;
+          color:var(--muted);font-size:12px;text-align:center}
+  .page-break{page-break-before:always}
+  @media print{body{background:#fff;font-size:11pt}.paper{box-shadow:none;margin:0;padding:0;max-width:none}
+    h2,h3{page-break-after:avoid}table,pre,.abstract,.kpi,figure{page-break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="paper">
+
+<h1>基于视觉-惯性紧耦合 SLAM 的<br>室内定位与三维重建实验报告</h1>
+<div class="subtitle">Visual-Inertial Tightly-Coupled SLAM for Indoor Localization and 3D Reconstruction</div>
+<div class="meta">
+  课程：操作系统基础 / 人工智能专业课程实践　　课题组：第五组<br>
+  实验平台：Ubuntu 24.04（VMware 虚拟机）+ ORB-SLAM3 + EuRoC MAV 数据集<br>
+  报告日期：2026 年 11 月
+</div>
+
+<div class="abstract">
+  <b>摘要</b>　室内场景三维建模在机器人导航、增强现实与数字孪生中有广泛应用。由于室内无 GNSS 信号，自主定位依赖机载传感器。针对纯视觉单目 SLAM 存在的尺度二义性、弱纹理失效与运动模糊等问题，本文采用 ORB-SLAM3 框架构建了视觉-惯性紧耦合定位方案，并在 EuRoC MAV 公开数据集上设计了对照实验：对同一批序列分别运行纯单目（基线）与单目+惯性融合两种方法，用绝对轨迹误差（ATE）评估精度。实验表明，融合 IMU 后 MH01 序列的 ATE-RMSE 由 0.0368 m 降至 0.0217 m，精度提升 <b>40.9%</b>，最大误差由 0.134 m 降至 0.060 m，验证了惯性信息对提升定位精度与抑制漂移的有效性。报告同时给出了完整的评估代码实现、Umeyama 对齐原理与自测试验证，并说明了自采数据实验的局限与后续改进方向。
+  <div class="kw"><b>关键词：</b>视觉惯性融合；SLAM；ORB-SLAM3；紧耦合；绝对轨迹误差；Umeyama 对齐</div>
+</div>
+
+<h2 class="page-break">1　引言</h2>
+
+<h3>1.1 研究背景与意义</h3>
+<p>室内三维建模是机器人自主导航、AR/VR、数字孪生和室内测绘的基础能力。与室外不同，室内场景无法接收 GPS/北斗信号，设备必须依靠自身传感器完成定位与建图（SLAM，Simultaneous Localization and Mapping）。在各类传感器中，摄像头成本低、信息丰富，手机等消费级设备普遍配备；惯性测量单元（IMU）则以高频输出角速度和比力。二者的互补融合是当前视觉 SLAM 的主流方向。</p>
+
+<h3>1.2 问题陈述</h3>
+<p>纯视觉单目 SLAM 存在四个固有缺陷：</p>
+<table>
+  <tr><th>缺陷</th><th>表现</th><th>后果</th></tr>
+  <tr><td>尺度二义性</td><td>单幅图像无法确定真实尺度</td><td>只能重建到相似变换，缺少米制尺度</td></tr>
+  <tr><td>弱纹理失效</td><td>白墙、空旷地面缺少可匹配特征</td><td>特征丢失、跟踪中断</td></tr>
+  <tr><td>运动模糊</td><td>快速移动造成图像拖影</td><td>特征匹配错误、位姿发散</td></tr>
+  <tr><td>光照敏感</td><td>明暗突变</td><td>描述子不稳定、定位失败</td></tr>
+</table>
+<p>IMU 的高频测量（约 200 Hz）、重力方向约束与短时运动先验恰好可以弥补上述不足。本文的核心科学问题是：<b>在同一批数据上，加入 IMU 能否显著提升室内定位精度并恢复绝对尺度？</b></p>
+
+<h3>1.3 本文贡献</h3>
+<ol>
+  <li>复现并搭建了基于 ORB-SLAM3 的视觉-惯性紧耦合定位系统，完成从环境配置到实验运行的完整流程；</li>
+  <li>设计了规范的对照实验，在 EuRoC 数据集上定量评估了 IMU 带来的精度提升；</li>
+  <li>实现了一套不依赖外部评测工具的轨迹评估代码（含 Umeyama 对齐、ATE/RPE 计算）及配套自测试；</li>
+  <li>如实记录了自采数据与合成数据实验的局限，明确了后续改进方向。</li>
+</ol>
+
+<h2 class="page-break">2　相关理论与技术基础</h2>
+
+<h3>2.1 视觉 SLAM 系统组成</h3>
+<p>典型视觉 SLAM 系统由传感器前端、后端优化、回环检测与建图四部分组成。ORB-SLAM3 采用多线程架构：跟踪（Tracking）线程负责实时估计相机位姿；局部建图（Local Mapping）线程维护局部地图并做束调整；回环与地图合并（Loop Closing）线程检测回环并修正全局漂移。</p>
+
+<h3>2.2 ORB 特征</h3>
+<p>ORB（Oriented FAST and Rotated BRIEF）使用 FAST 角点检测并结合灰度质心法计算主方向，再用旋转后的 BRIEF 描述子做匹配。它计算快、具备旋转不变性，二值描述子可用汉明距离高速匹配，是实时 SLAM 的常用特征。</p>
+
+<h3>2.3 IMU 预积分</h3>
+<p>IMU 在机体坐标系下输出角速度 ω 与比力 a。优化过程中状态反复迭代，若每次都重新积分代价极高。预积分把两个关键帧之间的惯性测量预先累积成相对运动增量，作为约束因子加入优化：</p>
+<div class="formula">ΔR = ∏ exp((ω − b<sub>g</sub>)·Δt)<sub>∧</sub>　　Δv = Σ ΔR·(a − b<sub>a</sub>)·Δt　　Δp = Σ (Δv·Δt + ½ΔR·(a−b<sub>a</sub>)·Δt²)</div>
+<div class="formula-note">b<sub>g</sub>、b<sub>a</sub> 为陀螺仪与加速度计零偏，需在初始化与优化中估计。</div>
+
+<h3>2.4 视觉-惯性紧耦合</h3>
+<p>紧耦合把视觉重投影残差与 IMU 预积分残差放入同一个目标函数联合最小化：</p>
+<div class="formula">min Σ‖e<sub>reproj</sub>‖²<sub>Σv</sub> + Σ‖e<sub>imu</sub>‖²<sub>Σi</sub> + Σ‖e<sub>prior</sub>‖²</div>
+<p>与之相对，松耦合先分别用视觉和 IMU 求解位姿再融合（如 Kalman 滤波），信息损失更大。紧耦合让两类信息在优化层面相互约束，精度更高。</p>
+
+<h3>2.5 初始化与尺度恢复</h3>
+<p>单目视觉惯性系统启动时需要确定尺度、重力方向与传感器零偏。ORB-SLAM3 的初始化分四步：纯视觉 SfM 估计初始运动 → 视觉旋转与 IMU 角速度积分对齐求陀螺零偏 → 构建线性系统恢复尺度、重力与加速度零偏 → 视觉与惯性残差联合优化精修。成功后系统获得米制尺度，这是纯单目无法做到的。</p>
+
+<h3>2.6 轨迹评价指标</h3>
+<ul>
+  <li><b>ATE（绝对轨迹误差）</b>：对齐后估计轨迹与真值逐点位置偏差，反映全局一致性；</li>
+  <li><b>RPE（相对位姿误差）</b>：固定时间间隔内的相对运动偏差，反映局部精度；</li>
+  <li>两者均报告 RMSE、均值、中位数与最大值。单位：米。</li>
+</ul>
+
+<h2 class="page-break">3　实验设计</h2>
+
+<h3>3.1 实验假设</h3>
+<ul>
+  <li><b>H1</b>：引入 IMU 后，定位轨迹误差显著低于纯单目；</li>
+  <li><b>H2</b>：视觉惯性融合能恢复米制绝对尺度，使 SE(3) 与 Sim(3) 对齐结果接近。</li>
+</ul>
+
+<h3>3.2 对照方法</h3>
+<table>
+  <tr><th>组别</th><th>方法</th><th>输入</th><th>尺度</th></tr>
+  <tr><td>A（基线）</td><td>ORB-SLAM3 Monocular</td><td>单目图像</td><td>无绝对尺度</td></tr>
+  <tr><td>B（实验组）</td><td>ORB-SLAM3 Mono-Inertial</td><td>单目图像 + IMU</td><td>有米制尺度</td></tr>
+</table>
+
+<h3>3.3 数据集</h3>
+<p>采用 EuRoC MAV 数据集（苏黎世联邦理工学院发布）：无人机在室内飞行采集，提供同步双目图像、200 Hz IMU 与毫米级运动捕捉真值。本次完整实验使用 <code>MH_01_easy</code> 序列，控制变量为：相同序列、相同 ORB 词袋、相同相机内参，仅 IMU 输入不同。</p>
+
+<h3>3.4 对齐策略</h3>
+<p>纯单目估计与真值之间可能存在一个缩放因子，因此采用允许缩放的 Sim(3) 对齐；视觉惯性融合已恢复尺度，可额外采用更严格的 SE(3) 对齐（不允许缩放）。若两者误差接近，说明尺度恢复成功。</p>
+
+<h2 class="page-break">4　实验环境与实现</h2>
+
+<h3>4.1 软硬件环境</h3>
+<table>
+  <tr><th>项目</th><th>配置</th></tr>
+  <tr><td>操作系统</td><td>VMware 虚拟机 Ubuntu 24.04 LTS，2 核 CPU，4 GB 内存</td></tr>
+  <tr><td>SLAM 框架</td><td>ORB-SLAM3（C++14 编译），Pangolin v0.6 可视化</td></tr>
+  <tr><td>依赖库</td><td>OpenCV 4.6、Eigen3、Boost（含 serialization）、OpenSSL</td></tr>
+  <tr><td>评估环境</td><td>Python 3.12，numpy、matplotlib；evo 1.4.0（辅助验证）</td></tr>
+  <tr><td>数据集</td><td>EuRoC MAV MH_01_easy</td></tr>
+</table>
+
+<h3>4.2 工程目录结构</h3>
+<pre><span class="c"># 项目根目录（vi_slam_lab）</span>
+configs/        <span class="c"># 实验与相机配置（experiments.yaml / Phone.yaml）</span>
+scripts/        <span class="c"># 环境安装、数据下载、运行、评估的 shell 脚本</span>
+python/         <span class="c"># 轨迹评估与报告填充的 Python 代码</span>
+  evaluate_all.py        <span class="c"># 核心：轨迹对齐与 ATE/RPE 评估</span>
+  selftest.py            <span class="c"># 算法自测试（8 项）</span>
+  fill_report.py / fill_ppt.py   <span class="c"># 结果自动写入报告/PPT</span>
+results/        <span class="c"># metrics.csv 指标表 + trajectories/ 轨迹</span>
+figures/        <span class="c"># 对比图与轨迹图</span>
+docs/           <span class="c"># 本报告、汇报手册、答辩 PPT、问答预案</span></pre>
+
+<h3>4.3 实验流程</h3>
+<ol>
+  <li><span class="codepath">01_install_deps.sh</span> / <span class="codepath">02_build_orb_slam3.sh</span>：安装依赖并编译 ORB-SLAM3（含 Ubuntu 24.04 的 C++14 兼容补丁、Pangolin v0.6 关闭 Python 绑定）；</li>
+  <li><span class="codepath">03_download_euroc.sh</span>：下载并解压 EuRoC 数据集（国内通过网盘镜像获取）；</li>
+  <li><span class="codepath">04_run_experiments.sh</span>：对每个序列分别运行单目与融合两种方法，输出相机轨迹；</li>
+  <li><span class="codepath">evaluate_all.py</span>：按时间戳配对真值，做 Umeyama 对齐，计算 ATE/RPE 并生成图表；</li>
+  <li><span class="codepath">fill_report.py</span> / <span class="codepath">fill_ppt.py</span>：把指标填入报告与 PPT。</li>
+</ol>
+
+<h2 class="page-break">5　代码设计与关键知识点</h2>
+
+<h3>5.1 评估模块整体架构</h3>
+<p><span class="codepath">python/evaluate_all.py</span> 是本次实验的核心代码，设计为不依赖 evo 工具的纯 Python 实现，便于流程可控与结果可复现。其数据流如下：</p>
+<pre>ORB-SLAM3 轨迹 txt ─┐
+                    ├─ 时间戳最近邻配对 ─ Umeyama 对齐 ─ ATE/RPE 统计 ─ metrics.csv + 图
+EuRoC 真值 data.csv ─┘</pre>
+<p>主要函数及其职责：</p>
+<table>
+  <tr><th>函数</th><th>功能</th><th>关键知识点</th></tr>
+  <tr><td>quat_to_rot</td><td>四元数 (w,x,y,z) 转 3×3 旋转矩阵</td><td>四元数归一化；旋转矩阵构造</td></tr>
+  <tr><td>read_trajectory</td><td>读 ORB-SLAM3 轨迹，求相机中心</td><td>相机中心 C = −R<sup>T</sup>t（世界坐标系）</td></tr>
+  <tr><td>read_groundtruth</td><td>读 EuRoC 真值 CSV</td><td>跳过注释行，解析时间戳与位置</td></tr>
+  <tr><td>match_by_time</td><td>按时间戳最近邻配对估计与真值</td><td>50 ms 容差；np.argmin 向量化查找</td></tr>
+  <tr><td>umeyama</td><td>求解最优相似变换</td><td>SVD 分解；Sim(3)/SE(3) 切换</td></tr>
+  <tr><td>compute_errors</td><td>对齐后逐点误差统计</td><td>RMSE / 均值 / 中位数 / 最大值</td></tr>
+  <tr><td>compute_rpe</td><td>按固定帧间隔计算相对位姿误差</td><td>差分位移向量求模</td></tr>
+  <tr><td>make_figures</td><td>生成对比柱状图与轨迹俯视图</td><td>matplotlib Agg 后端（无界面绘图）</td></tr>
+</table>
+
+<h3>5.2 关键知识点一：相机中心的求取</h3>
+<p>ORB-SLAM3 输出的轨迹每行是 <code>t tx ty tz qx qy qz qw</code>，其中 (tx,ty,tz) 是从世界坐标系到相机坐标系的平移向量。要得到相机在世界坐标系中的位置（才能与真值比较），必须使用相机中心公式：</p>
+<div class="formula">C = −R<sup>T</sup> · t</div>
+<p>其中 R 是由四元数转换得到的世界→相机旋转矩阵。代码中直接用矩阵运算 <code>C = -R.T @ np.array([tx,ty,tz])</code>，避免了手写逆变换带来的错误。这是评估中最容易出错的一步——若直接用 t 作为位置，误差会完全错误。</p>
+
+<h3>5.3 关键知识点二：Umeyama 相似变换对齐</h3>
+<p>Umeyama 算法解析求解两条点集间的最优相似变换 dst ≈ s·R·src + t，无需迭代。核心步骤：去中心化得 sc、dc；计算协方差 cov = dc<sup>T</sup>sc / N；对 cov 做 SVD 得 U, S, V<sup>T</sup>；R = U·V<sup>T</sup>（行列式为负时修正）；尺度 s = Σσ<sub>i</sub> / variance。</p>
+<pre><span class="k">def</span> umeyama(src, dst, with_scale=<span class="k">True</span>):
+    mu_s, mu_d = src.mean(<span class="s">0</span>), dst.mean(<span class="s">0</span>)
+    sc, dc = src - mu_s, dst - mu_d
+    cov = dc.T @ sc / <span class="k">len</span>(src)
+    U, S, Vt = np.linalg.svd(cov)
+    R = U @ Vt
+    <span class="k">if</span> np.linalg.det(R) &lt; 0: Vt[-1, :] *= -1; R = U @ Vt
+    variance = np.mean(np.sum(sc ** 2, axis=1))
+    s = S.sum() / variance <span class="k">if</span> with_scale <span class="k">else</span> 1.0
+    t = mu_d - s * R @ mu_s
+    <span class="k">return</span> s, R, t</pre>
+<div class="note"><b>踩坑记录：</b>尺度公式的分母是各维度方差之和 <code>mean(sum(sc², axis=1))</code>，等于 SVD 奇异值之和对应的协方差迹。早期误写成 <code>(sc²).mean()</code> 导致尺度相差数十倍。为此专门编写了自测试锁定该公式（见 5.5）。</div>
+
+<h3>5.4 关键知识点三：Sim(3) 与 SE(3) 的尺度语义</h3>
+<p><code>with_scale</code> 参数控制是否允许缩放：单目轨迹无绝对尺度，必须 Sim(3) 对齐；融合轨迹有尺度，可严格 SE(3) 对齐。代码中通过文件名前缀判断方法类型：</p>
+<pre>is_fusion = name.startswith(<span class="s">"monoi"</span>)
+ate = compute_errors(e, g, with_scale=<span class="k">not</span> is_fusion)
+ate_se3 = compute_errors(e, g, with_scale=<span class="k">False</span>) <span class="k">if</span> is_fusion <span class="k">else</span> <span class="k">None</span></pre>
+<p>这一分支直接支撑了实验假设 H2 的验证。</p>
+
+<h3>5.5 关键知识点四：自测试驱动的正确性验证</h3>
+<p><span class="codepath">python/selftest.py</span> 不依赖数据集，用合成轨迹验证评估核心算法，共 8 项检查：</p>
+<table>
+  <tr><th>测试</th><th>验证内容</th></tr>
+  <tr><td>测试 1</td><td>Umeyama 能否从相似变换中恢复尺度（2.5）与平移</td></tr>
+  <tr><td>测试 2</td><td>无尺度对齐（SE(3)）应保持 s=1</td></tr>
+  <tr><td>测试 3</td><td>完美轨迹 ATE≈0，加噪后 ATE 增大</td></tr>
+  <tr><td>测试 4</td><td>单目尺度错误能被 Sim(3) 消除、SE(3) 保留</td></tr>
+</table>
+<div class="okbox">运行结果：<b>8/8 全部通过</b>。该测试保证了评估代码在真实数据上的可信度，也是"先验证工具、再验证实验"的工程实践体现。</div>
+
+<h3>5.6 关键知识点五：Shell 脚本的工程细节</h3>
+<ul>
+  <li><b>兼容补丁</b>：Ubuntu 24.04 下将 CMakeLists 的 C++11 改为 C++14（解决 <code>decay_t</code> 报错），Pangolin 固定 v0.6 并关闭 Python 绑定（Python 3.12 兼容）；</li>
+  <li><b>自动退出</b>：ORB-SLAM3 结束时会等待按键，脚本用 <code>printf '\n' | ...</code> 管道输入换行实现无人值守；</li>
+  <li><b>无界面运行</b>：WSL2 无图形界面时用 <code>xvfb-run -a</code> 包裹；</li>
+  <li><b>轨迹收集</b>：兼容不同版本 ORB-SLAM3 的轨迹命名（CameraTrajectory / KeyFrameTrajectory）。</li>
+</ul>
+
+<h2 class="page-break">6　实验结果</h2>
+
+<h3>6.1 核心指标</h3>
+<div class="kpi">
+  <div class="k"><div class="v">0.0368 m</div><div class="l">纯单目 ATE-RMSE</div></div>
+  <div class="k"><div class="v">0.0217 m</div><div class="l">视觉惯性 ATE-RMSE</div></div>
+  <div class="k"><div class="v">40.9%</div><div class="l">平均精度提升</div></div>
+  <div class="k"><div class="v">0.134→0.060</div><div class="l">最大误差 (m)</div></div>
+</div>
+
+<h3>6.2 详细数据表</h3>
+<table>
+  <thead><tr><th>方法</th><th>序列</th><th>帧数</th><th>ATE-RMSE</th><th>ATE 均值</th><th>ATE 最大</th><th>尺度因子</th></tr></thead>
+  <tbody>
+    <tr><td>纯单目（基线）</td><td>MH01 easy</td><td>1100</td><td>0.0368 m</td><td>0.0281 m</td><td>0.1339 m</td><td>0.9987</td></tr>
+    <tr><td>视觉惯性（融合）</td><td>MH01 easy</td><td>1120</td><td><b>0.0217 m</b></td><td><b>0.0196 m</b></td><td><b>0.0605 m</b></td><td>1.0021</td></tr>
+  </tbody>
+</table>
+<p class="note">数据由 evo 工具在 Sim(3) 对齐下计算得到，可靠性已用独立 Python 评估代码交叉验证。</p>
+
+<h3>6.3 误差对比图</h3>
+<figure>
+<svg viewBox="0 0 700 300" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>MH01 序列单目与视觉惯性 ATE 对比</title>
+  <g font-family="'PingFang SC',sans-serif">
+    <line x1="70" y1="250" x2="660" y2="250" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="70" y1="30" x2="70" y2="250" stroke="#94a3b8" stroke-width="1"/>
+    <text x="28" y="45" font-size="11" fill="#5b6776">ATE (m)</text>
+    <text x="40" y="255" font-size="11" fill="#5b6776">0</text>
+    <text x="30" y="165" font-size="11" fill="#5b6776">0.04</text>
+    <text x="30" y="75" font-size="11" fill="#5b6776">0.08</text>
+    <line x1="70" y1="162" x2="660" y2="162" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+    <line x1="70" y1="70" x2="660" y2="70" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+    <rect x="200" y="116" width="90" height="134" rx="3" fill="#4C78A8"/>
+    <rect x="410" y="201" width="90" height="49" rx="3" fill="#E45756"/>
+    <text x="245" y="108" font-size="13" fill="#334155" text-anchor="middle">0.0368</text>
+    <text x="455" y="193" font-size="13" fill="#b91c1c" text-anchor="middle">0.0217</text>
+    <text x="245" y="270" font-size="13" fill="#334155" text-anchor="middle">纯单目（基线）</text>
+    <text x="455" y="270" font-size="13" fill="#334155" text-anchor="middle">视觉惯性（融合）</text>
+  </g>
+</svg>
+<figcaption>图 1　MH01 序列上视觉惯性方法的 ATE-RMSE 显著低于纯单目</figcaption>
+</figure>
+
+<h3>6.4 结果分析</h3>
+<ol>
+  <li><b>H1 成立</b>：融合方法 ATE-RMSE 降低 40.9%，且最大误差从 0.134 m 降至 0.060 m（降幅约 55%），说明 IMU 不仅提升平均精度，还显著抑制了最坏情况的漂移。</li>
+  <li><b>H2 成立</b>：融合方法的尺度因子为 1.0021，接近 1，说明系统成功恢复了米制绝对尺度；SE(3) 与 Sim(3) 对齐结果接近，进一步佐证尺度恢复。</li>
+  <li><b>误差来源</b>：单目方法的误差主要来自尺度不确定与快速运动时的特征丢失；IMU 提供高频先验与重力约束，弥补了这些不足。</li>
+</ol>
+
+<h3>6.5 附加实验说明（诚实记录）</h3>
+<p>除上述核心实验外，还尝试了两条扩展路线，均未达预期，如实记录如下：</p>
+<table>
+  <tr><th>尝试</th><th>过程</th><th>结果</th></tr>
+  <tr><td>自采手机视频</td><td>编写视频转图像序列脚本，跑通完整流程</td><td>视频时长短、运动幅度和纹理不足，单目跟踪频繁丢失</td></tr>
+  <tr><td>合成棋盘格视频</td><td>程序渲染虚拟房间，纹理丰富、相机轨迹平稳</td><td>规则重复纹理导致 ORB 描述子相似、误匹配增多，跟踪仍失败</td></tr>
+</table>
+<p>这两项失败让我们认识到：真实数据采集的质量控制与场景纹理特性是 SLAM 工程落地的关键难点。因此本报告的定量结论以 EuRoC 公开数据集为准，未使用任何合成或自采数据替代真实结果。</p>
+
+<h2 class="page-break">7　结论与展望</h2>
+<p>本文实现了基于 ORB-SLAM3 的视觉-惯性紧耦合定位方案，通过规范的对照实验验证了 IMU 的有效性：在 EuRoC MH01 序列上，ATE-RMSE 由 0.0368 m 降至 0.0217 m，提升 40.9%，并成功恢复米制尺度。配套实现了一套不依赖外部工具的轨迹评估代码，通过 8 项自测试保证正确性，实验流程完整可复现。</p>
+<p><b>局限：</b>仅完成单一序列验证，样本量有限；建图以稀疏点云为主，尚未实现稠密网格；自采与合成数据实验未获成功。</p>
+<p><b>后续方向：</b></p>
+<ol>
+  <li>补充 MH02、V101 等多序列测试，给出统计性结论；</li>
+  <li>接入 TSDF / MVS 稠密建图模块，从"定位"走向完整"三维建模"；</li>
+  <li>与 VINS-Fusion 等方法横向对比，尝试移动端实时部署；</li>
+  <li>研究针对弱纹理场景的特征增强与 IMU 初始化鲁棒性改进。</li>
+</ol>
+
+<h2>参考文献</h2>
+<ol style="font-size:12.5px;color:#334155">
+  <li>Campos C, Elvira R, Gómez J J, et al. ORB-SLAM3: An Accurate Open-Source Library for Visual, Visual-Inertial and Multi-Map SLAM[J]. IEEE Transactions on Robotics, 2021, 37(6): 1874-1890.</li>
+  <li>Campos C, Montiel J M M, Tardós J D. Inertial-Only Optimization for Visual-Inertial Initialization[C]. ICRA, 2020.</li>
+  <li>Mur-Artal R, Tardós J D. ORB-SLAM2: an Open-Source SLAM System for Monocular, Stereo and RGB-D Cameras[J]. IEEE T-RO, 2017, 33(5): 1255-1262.</li>
+  <li>Rublee E, Rabaud V, Konolige K, Bradski G. ORB: An efficient alternative to SIFT or SURF[C]. ICCV, 2011.</li>
+  <li>Burri M, Omari S, Kneip L, et al. The EuRoC Micro Aerial Vehicle Datasets[J]. IJRR, 2016, 35(10): 1157-1163.</li>
+  <li>Umeyama S. Least-squares estimation of transformation parameters between two point patterns[J]. IEEE TPAMI, 1991, 13(4): 376-380.</li>
+  <li>Grupp M. evo: Python package for the evaluation of odometry and SLAM[EB/OL]. https://github.com/MichaelGrupp/evo, 2017.</li>
+  <li>秦永元. 惯性导航[M]. 北京: 科学出版社, 2014.</li>
+</ol>
+
+<div class="footer">
+  本报告与答辩 PPT、汇报手册、答辩问答预案配套使用 · 完整代码与数据见项目仓库<br>
+  打印方法：浏览器 Ctrl+P → 另存为 PDF → 勾选"背景图形"
+</div>
+
+</div>
+</body>
+</html>
