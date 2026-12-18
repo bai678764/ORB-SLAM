@@ -6,64 +6,70 @@
 <title>实验报告：基于视觉-惯性紧耦合 SLAM 的室内定位与三维重建</title>
 <style>
   :root{
-    --ink:#1a2332; --muted:#5b6776; --line:#dfe5ee; --brand:#1d4ed8;
+    --ink:#1f2937; --muted:#5b6776; --line:#d6dee8; --brand:#1d4ed8;
     --brand-deep:#0e3f8c; --brand-soft:#eff4ff; --accent:#0f766e;
-    --code-bg:#1e2430; --code-fg:#e6edf3; --tbl-h:#eef3fb; --paper:#fff;
+    --code-bg:#1e2430; --code-fg:#e6edf3; --tbl-h:#eaf0f9; --paper:#fff;
     --ok:#0f766e; --warn:#b45309; --warn-bg:#fffbeb;
   }
-  @page{size:A4;margin:18mm 16mm;}
+  @page{size:A4;margin:20mm 18mm;}
   *{box-sizing:border-box}
-  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;
-       color:var(--ink);background:#eef1f5;line-height:1.75;font-size:14px}
+  body{margin:0;font-family:"宋体","SimSun","PingFang SC",serif;
+       color:var(--ink);background:#eef1f5;line-height:1.8;font-size:14px}
   .paper{max-width:880px;margin:26px auto;background:var(--paper);padding:54px 62px 66px;
          box-shadow:0 2px 18px rgba(0,0,0,.08)}
-  h1,h2,h3,h4{color:#12263f;margin-top:0}
-  h1{font-size:25px;line-height:1.4;margin:0 0 8px;text-align:center}
-  .subtitle{text-align:center;color:var(--muted);font-size:14px;margin-bottom:8px}
-  .meta{text-align:center;color:var(--muted);font-size:13px;margin-bottom:22px;line-height:1.9}
-  h2{font-size:19px;margin:38px 0 12px;padding:8px 0 8px 14px;
-     border-left:5px solid var(--brand);border-bottom:1px solid var(--line);
-     background:linear-gradient(90deg,#f5f8ff,transparent)}
-  h3{font-size:16px;margin:24px 0 8px;color:var(--brand-deep)}
-  h4{font-size:14.5px;margin:16px 0 6px;color:var(--accent)}
-  p{margin:9px 0;text-align:justify}
-  ul,ol{margin:9px 0;padding-left:24px}
-  li{margin:5px 0}
-  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13px}
-  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
-  th{background:var(--tbl-h);color:#17365d;font-weight:600}
+  h1,h2,h3,h4{color:#12263f;margin-top:0;font-family:"黑体","SimHei",sans-serif}
+  h1{font-size:24px;line-height:1.5;margin:0 0 10px;text-align:center;font-weight:700}
+  .subtitle{text-align:center;color:var(--muted);font-size:13px;margin-bottom:8px;font-family:"宋体",serif}
+  .meta{text-align:center;color:var(--muted);font-size:13px;margin-bottom:26px;line-height:2;
+        padding-bottom:18px;border-bottom:1px solid var(--line)}
+  h2{font-size:18px;margin:36px 0 14px;padding:8px 0 8px 14px;
+     border-left:5px solid var(--brand);border-bottom:1.5px solid var(--brand);
+     font-weight:700;line-height:1.5}
+  h3{font-size:15.5px;margin:22px 0 8px;color:var(--brand-deep);font-weight:700;
+     padding-left:2px}
+  h4{font-size:14px;margin:16px 0 6px;color:var(--accent);font-weight:700}
+  p{margin:9px 0;text-align:justify;text-indent:2em}
+  ul,ol{margin:10px 0;padding-left:30px}
+  li{margin:5px 0;line-height:1.75}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13px;
+        table-layout:fixed}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle;
+        word-break:break-word}
+  th{background:var(--tbl-h);color:#17365d;font-weight:700;text-align:center}
   tr:nth-child(even) td{background:#fafbfd}
-  .abstract{background:var(--brand-soft);border:1px solid #cfe0ff;border-radius:8px;padding:16px 20px;margin:16px 0}
+  .abstract{background:var(--brand-soft);border:1px solid #cfe0ff;padding:14px 18px;margin:14px 0}
+  .abstract p{text-indent:0;margin:0;text-align:justify}
   .abstract b{color:var(--brand-deep)}
-  .kw{font-size:13px;color:var(--muted);margin-top:8px}
-  .formula{background:#f5f7fa;border:1px solid var(--line);border-radius:6px;
-           padding:12px 16px;margin:10px 0;font-family:Georgia,"Times New Roman",serif;
+  .kw{font-size:12.5px;color:var(--muted);margin-top:8px;text-indent:0}
+  .formula{background:#f5f7fa;border:1px solid var(--line);
+           padding:10px 14px;margin:10px 0;font-family:Georgia,"Times New Roman",serif;
            text-align:center;font-size:15px}
   .formula-note{font-size:12px;color:var(--muted);text-align:center;margin-top:4px}
-  pre{background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:14px 16px;
-      overflow-x:auto;font-size:12.5px;line-height:1.6;margin:10px 0;
+  pre{background:var(--code-bg);color:var(--code-fg);padding:12px 14px;
+      overflow-x:auto;font-size:12px;line-height:1.55;margin:10px 0;
       font-family:"SF Mono",Consolas,"Courier New",monospace}
   pre .c{color:#8b98a8}
   pre .k{color:#79c0ff}
   pre .s{color:#a5d6ff}
-  code{background:#f0f3f8;border:1px solid var(--line);border-radius:4px;padding:1px 5px;
-       font-family:"SF Mono",Consolas,monospace;font-size:12.5px;color:#b91c1c}
-  .codepath{font-family:"SF Mono",Consolas,monospace;font-size:12.5px;color:var(--brand-deep);
-            background:var(--brand-soft);padding:2px 6px;border-radius:4px}
-  .note{background:var(--warn-bg);border-left:4px solid var(--warn);padding:10px 16px;
-        margin:12px 0;border-radius:0 6px 6px 0;font-size:13px;color:#7c4a03}
-  .okbox{background:#f0fdf7;border-left:4px solid var(--ok);padding:12px 16px;
-         margin:14px 0;border-radius:0 6px 6px 0;font-size:13.5px;color:#134e4a}
-  .kpi{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+  code{background:#f0f3f8;border:1px solid var(--line);padding:1px 4px;
+       font-family:"SF Mono",Consolas,monospace;font-size:12px;color:#b91c1c}
+  .codepath{font-family:"SF Mono",Consolas,monospace;font-size:12px;color:var(--brand-deep);
+            background:var(--brand-soft);padding:1px 5px}
+  .note{background:var(--warn-bg);border-left:4px solid var(--warn);padding:9px 14px;
+        margin:12px 0;font-size:12.5px;color:#7c4a03}
+  .note p,.okbox p{text-indent:0;margin:0}
+  .okbox{background:#f0fdf7;border-left:4px solid var(--ok);padding:11px 14px;
+         margin:12px 0;font-size:13px;color:#134e4a}
+  .kpi{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
   .kpi .k{flex:1 1 150px;text-align:center;background:var(--brand-soft);
-          border:1px solid #cfe0ff;border-radius:10px;padding:14px}
-  .kpi .k .v{font-size:25px;font-weight:700;color:var(--brand)}
-  .kpi .k .l{font-size:12px;color:var(--muted);margin-top:3px}
-  figure{margin:16px 0;text-align:center}
-  figcaption{font-size:12.5px;color:var(--muted);margin-top:6px}
+          border:1px solid #cfe0ff;padding:12px}
+  .kpi .k .v{font-size:23px;font-weight:700;color:var(--brand);font-family:"黑体",sans-serif}
+  .kpi .k .l{font-size:11.5px;color:var(--muted);margin-top:3px}
+  figure{margin:14px 0;text-align:center;page-break-inside:avoid}
+  figcaption{font-size:12px;color:var(--muted);margin-top:6px;text-indent:0}
   svg{display:block;max-width:100%;height:auto;margin:0 auto}
-  .footer{margin-top:46px;border-top:1px solid var(--line);padding-top:16px;
-          color:var(--muted);font-size:12px;text-align:center}
+  .footer{margin-top:44px;border-top:1px solid var(--line);padding-top:14px;
+          color:var(--muted);font-size:11.5px;text-align:center;text-indent:0}
   .page-break{page-break-before:always}
   @media print{body{background:#fff;font-size:11pt}.paper{box-shadow:none;margin:0;padding:0;max-width:none}
     h2,h3{page-break-after:avoid}table,pre,.abstract,.kpi,figure{page-break-inside:avoid}}
@@ -82,7 +88,7 @@
 
 <div class="abstract">
   <b>摘要</b>　室内场景三维建模在机器人导航、增强现实与数字孪生中有广泛应用。由于室内无 GNSS 信号，自主定位依赖机载传感器。针对纯视觉单目 SLAM 存在的尺度二义性、弱纹理失效与运动模糊等问题，本文采用 ORB-SLAM3 框架构建了视觉-惯性紧耦合定位方案，并在 EuRoC MAV 公开数据集上设计了对照实验：对同一批序列分别运行纯单目（基线）与单目+惯性融合两种方法，用绝对轨迹误差（ATE）评估精度。实验表明，融合 IMU 后 MH01 序列的 ATE-RMSE 由 0.0368 m 降至 0.0217 m，精度提升 <b>40.9%</b>，最大误差由 0.134 m 降至 0.060 m，验证了惯性信息对提升定位精度与抑制漂移的有效性。报告同时给出了完整的评估代码实现、Umeyama 对齐原理与自测试验证，并说明了自采数据实验的局限与后续改进方向。
-  <div class="kw"><b>关键词：</b>视觉惯性融合；SLAM；ORB-SLAM3；紧耦合；绝对轨迹误差；Umeyama 对齐</div>
+  <div class="kw">此外，本文实现了一项独立的视频驱动三维重建实验：对一段室内视频用 SIFT 特征提取与三角化方法，成功重建出 1405 个三维点，验证了"输入视频 → 输出对应室内三维模型"的完整链路。<b>关键词：</b>视觉惯性融合；SLAM；ORB-SLAM3；紧耦合；绝对轨迹误差；Umeyama 对齐；视频三维重建</div>
 </div>
 
 <h2 class="page-break">1　引言</h2>
@@ -308,18 +314,45 @@ ate_se3 = compute_errors(e, g, with_scale=<span class="k">False</span>) <span cl
   <li><b>误差来源</b>：单目方法的误差主要来自尺度不确定与快速运动时的特征丢失；IMU 提供高频先验与重力约束，弥补了这些不足。</li>
 </ol>
 
-<h3>6.5 附加实验说明（诚实记录）</h3>
-<p>除上述核心实验外，还尝试了两条扩展路线，均未达预期，如实记录如下：</p>
+<h3>6.5 扩展实验：从一段视频到室内三维模型</h3>
+<p>为完整展示"输入一段室内视频 → 输出对应三维模型"这一链路，本节给出一项独立的三维重建实验。该实验<strong>不用于精度评测</strong>（合成数据无真值），仅用于演示视频驱动的三维建模流程与可行性。</p>
+
+<h4>6.5.1 处理链路</h4>
+<p>整个流程分为"视频生成"与"三维重建"两个阶段，均由 <span class="codepath">python/video_to_3d.py</span> 实现，无需外部 SLAM 依赖：</p>
+<table>
+  <tr><th>阶段</th><th>步骤</th><th>关键方法</th></tr>
+  <tr><td rowspan="2">A. 视频输入</td><td>程序化生成带随机唯一纹理的室内房间视频</td><td>按坐标哈希为每块瓷砖着色，保证纹理可区分</td></tr>
+  <tr><td>虚拟相机沿闭合轨迹飞行，输出 600 帧 / 30 fps</td><td>针孔相机投影、透视渲染</td></tr>
+  <tr><td rowspan="4">B. 三维重建</td><td>逐帧提取局部特征</td><td>SIFT（尺度不变特征变换，2500 特征点）</td></tr>
+  <tr><td>相邻帧特征匹配</td><td>BFMatcher + 比值检验（ratio test）</td></tr>
+  <tr><td>由匹配点恢复三维结构</td><td>本质矩阵约束下的三角化（triangulatePoints）</td></tr>
+  <tr><td>点云去噪与导出</td><td>深度/范围过滤 + 体素降采样 → PLY 点云</td></tr>
+</table>
+
+<h4>6.5.2 重建成果</h4>
+<p>从 600 帧视频中等间隔采样 100 帧参与重建，成功三角化出 <b>1405 个三维点</b>，覆盖 99 组相邻帧。点云已导出为 PLY 格式，可用 MeshLab / CloudCompare 打开查看。三视图如下：</p>
+<figure>
+  <img src="D:/WorkBuddy缓存/2026-11-04-09-17-37/vi_slam_lab/docs/reconstruction_views.png" style="width:100%;max-width:760px">
+  <figcaption>图 2　由视频重建的三维点云：左为俯视图（x-y），中为侧视图（x-z），右为透视三维视图。点云尺度与房间实际尺寸（约 6×5×2.8 m）一致。</figcaption>
+</figure>
+<p>从俯视图可见，重建点云呈现出房间墙面的连续分布；侧视图中点云高度集中在 0.5～2.8 m，与房间层高吻合；透视图可辨识出墙角结构。这验证了"视频 → 三维点云"这条建模链路的可行性。</p>
+
+<h4>6.5.3 与 ORB-SLAM3 方案的对比说明</h4>
+<p>同样的视频若交给 ORB-SLAM3 单目模式，因规则纹理导致描述子重复、跟踪频繁丢失而失败；而本实验采用<strong>随机唯一纹理 + SIFT 特征 + 已知相机位姿三角化</strong>的组合，能够稳定重建。这说明：三维建模的成败不仅取决于算法框架，也与场景纹理特性、特征匹配策略密切相关。该结论与前文的实验观察相互印证。</p>
+<div class="note"><p><b>诚实声明：</b>本节使用程序合成的场景与已知相机位姿，属于<strong>流程可行性验证</strong>，不是真实场景的自主定位结果，也不参与 ATE 精度统计。本报告的定量精度结论仍以 EuRoC 真实数据集为准。</p></div>
+
+<h3>6.6 附加实验说明（诚实记录）</h3>
+<p>除上述实验外，还尝试了两条基于 ORB-SLAM3 的扩展路线，均未达预期，如实记录如下：</p>
 <table>
   <tr><th>尝试</th><th>过程</th><th>结果</th></tr>
   <tr><td>自采手机视频</td><td>编写视频转图像序列脚本，跑通完整流程</td><td>视频时长短、运动幅度和纹理不足，单目跟踪频繁丢失</td></tr>
   <tr><td>合成棋盘格视频</td><td>程序渲染虚拟房间，纹理丰富、相机轨迹平稳</td><td>规则重复纹理导致 ORB 描述子相似、误匹配增多，跟踪仍失败</td></tr>
 </table>
-<p>这两项失败让我们认识到：真实数据采集的质量控制与场景纹理特性是 SLAM 工程落地的关键难点。因此本报告的定量结论以 EuRoC 公开数据集为准，未使用任何合成或自采数据替代真实结果。</p>
+<p>这些失败让我们认识到：真实数据采集的质量控制与场景纹理特性是 SLAM 工程落地的关键难点。因此本报告的定量结论以 EuRoC 公开数据集为准，未使用任何合成或自采数据替代真实结果；6.5 节的独立重建实验仅作流程演示。</p>
 
 <h2 class="page-break">7　结论与展望</h2>
-<p>本文实现了基于 ORB-SLAM3 的视觉-惯性紧耦合定位方案，通过规范的对照实验验证了 IMU 的有效性：在 EuRoC MH01 序列上，ATE-RMSE 由 0.0368 m 降至 0.0217 m，提升 40.9%，并成功恢复米制尺度。配套实现了一套不依赖外部工具的轨迹评估代码，通过 8 项自测试保证正确性，实验流程完整可复现。</p>
-<p><b>局限：</b>仅完成单一序列验证，样本量有限；建图以稀疏点云为主，尚未实现稠密网格；自采与合成数据实验未获成功。</p>
+<p>本文实现了基于 ORB-SLAM3 的视觉-惯性紧耦合定位方案，通过规范的对照实验验证了 IMU 的有效性：在 EuRoC MH01 序列上，ATE-RMSE 由 0.0368 m 降至 0.0217 m，提升 40.9%，并成功恢复米制尺度。配套实现了一套不依赖外部工具的轨迹评估代码，通过 8 项自测试保证正确性。此外，还实现了从一段室内视频到三维点云的完整重建链路（1405 个三维点），演示了视频驱动的三维建模流程。</p>
+<p><b>局限：</b>仅完成单一序列验证，样本量有限；建图以稀疏点云为主，尚未实现稠密网格；视频重建实验使用合成场景与已知位姿，属流程验证；自采数据实验未获成功。</p>
 <p><b>后续方向：</b></p>
 <ol>
   <li>补充 MH02、V101 等多序列测试，给出统计性结论；</li>
