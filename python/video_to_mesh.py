@@ -182,12 +182,18 @@ def main():
 
     # 导出多种格式
     obj=out/'model.obj'
-    mesh.export(str(obj))
+    mesh.export(str(obj))          # OBJ 保持 z-up（MeshLab/Blender 惯例）
     ply=out/'model_colored.ply'
     pc=trimesh.PointCloud(points, colors=colors)
     pc.export(str(ply))
+
+    # glTF/GLB 规范是 y-up，而我们的网格是 z-up —— 必须转换，否则房间竖成柱子
+    import copy
+    glb_mesh=mesh.copy()
+    v=glb_mesh.vertices.copy()
+    glb_mesh.vertices=np.column_stack([v[:,0], v[:,2], -v[:,1]])
     glb=out/'model.glb'
-    mesh.export(str(glb))
+    glb_mesh.export(str(glb))
 
     print("="*56)
     print("3D 建模成果:")
